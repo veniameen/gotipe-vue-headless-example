@@ -3,6 +3,12 @@
 A small Vue 3 example using the MIT GoTipe core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
 [Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
+· [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
+
+The StackBlitz launcher opens an editable copy without a GitHub import or an account.
+Edits remain temporary until you sign in to StackBlitz and fork or save the project;
+they do not change this repository. The hosted launcher URL is the reusable entry
+point, not the URL of an unsaved StackBlitz session.
 
 ## Run
 
@@ -25,6 +31,28 @@ npm run preview -- --host 127.0.0.1
 No account, API key, storage service or GoTipe Cloud instance is required. The lockfile pins the dependency tree.
 
 The live example is built and deployed by [GitHub Actions](https://github.com/veniameen/gotipe-vue-headless-example/actions/workflows/pages.yml). Deployment uses the repository subpath; local development keeps Vite's normal root URL.
+
+## Launcher build
+
+After Vite builds the editor, `npm run build` runs `scripts/build-stackblitz.mjs`
+to generate `dist/stackblitz/`. Its explicit public-file allowlist includes the
+application, exact package/lockfile, license and build/launcher sources, so the
+imported copy can run `npm run build` too. It excludes dependencies, generated
+output, Git metadata and local evidence; no generated file map is included in
+another file map. Source text is copied byte for byte into a separate JSON asset,
+never interpolated into the launcher's HTML.
+
+The official `@stackblitz/sdk` **1.11.1** is a pinned development dependency used
+only by the launcher. Its `openProject` API opens a WebContainers project from
+those files, avoiding the GitHub importer; it is not part of the editor runtime.
+The build copies the SDK bundle and complete MIT license to the same origin.
+No StackBlitz request occurs before a visitor clicks the button. See
+[dependency attribution](launcher/NOTICE.md) and the generated
+[source and asset manifest](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/manifest.json).
+
+Local build checks establish the generated payload and assets. Actual StackBlitz
+startup, editing and preview updates require separate browser verification;
+a generated page or a saved session URL alone does not establish those results.
 
 ## What the example demonstrates
 
