@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --gt-demo-bg: light-dark(#ffffff, #171a20);
+  --gt-demo-fg: light-dark(#1d2430, #edf0f7);
+  --gt-demo-muted: light-dark(#4e5867, #b5bfce);
+  --gt-demo-border: light-dark(#a5adba, #758092);
+  --gt-demo-panel: light-dark(#f4f6fa, #242b36);
+  --gt-demo-accent: light-dark(#1749b3, #a9c5ff);
+  --gt-demo-space: 1rem;
+  --gt-demo-small: 0.5rem;
+  --gt-demo-radius: 0.35rem;
+  --gt-demo-measure: 48rem;
+  --gt-demo-editor-height: 10rem;
+  --gt-demo-line: 1.6;
+  --gt-demo-outline: 0.2rem;
+  --gt-demo-zero: 0;
+  --gt-demo-border-width: 1px;
+  --gt-demo-full-width: 100%;
+  font-family: system-ui, sans-serif;
+  color: var(--gt-demo-fg);
+  background: var(--gt-demo-bg);
+  line-height: var(--gt-demo-line);
+}
+
+* { box-sizing: border-box; }
+body { margin: var(--gt-demo-zero); }
+main { max-width: var(--gt-demo-measure); margin: auto; padding: var(--gt-demo-space); }
+header, section, footer { margin-block-end: var(--gt-demo-space); }
+header > p:first-child, footer { color: var(--gt-demo-muted); }
+h1, h2 { line-height: normal; }
+p, h1, h2 { overflow-wrap: anywhere; }
+a { color: var(--gt-demo-accent); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--gt-demo-small); margin-block: var(--gt-demo-space); }
+button {
+  font: inherit;
+  color: var(--gt-demo-fg);
+  background: var(--gt-demo-panel);
+  border: var(--gt-demo-border-width) solid var(--gt-demo-border);
+  border-radius: var(--gt-demo-radius);
+  padding: var(--gt-demo-small) var(--gt-demo-space);
+  cursor: pointer;
+}
+button:disabled { color: var(--gt-demo-muted); cursor: default; }
+button[aria-pressed="true"] { color: var(--gt-demo-bg); background: var(--gt-demo-accent); }
+button:focus-visible, a:focus-visible, .gotipe-content:focus-visible {
+  outline: var(--gt-demo-outline) solid var(--gt-demo-accent);
+  outline-offset: var(--gt-demo-outline);
+}
+.gotipe-content {
+  min-height: var(--gt-demo-editor-height);
+  border: var(--gt-demo-border-width) solid var(--gt-demo-border);
+  border-radius: var(--gt-demo-radius);
+  padding: var(--gt-demo-space);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.gotipe-content > :first-child { margin-block-start: var(--gt-demo-zero); }
+.gotipe-content > :last-child { margin-block-end: var(--gt-demo-zero); }
+pre {
+  max-width: var(--gt-demo-full-width);
+  overflow: auto;
+  background: var(--gt-demo-panel);
+  padding: var(--gt-demo-space);
+  border-radius: var(--gt-demo-radius);
+}
+footer { border-block-start: var(--gt-demo-border-width) solid var(--gt-demo-border); padding-block-start: var(--gt-demo-space); }

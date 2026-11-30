@@ -1,0 +1,52 @@
+# GoTipe with Vue: keep the selection when a toolbar is clicked
+
+A small Vue 3 example using the MIT GoTipe core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
+
+## Run
+
+Use Node.js 20.19+ or 22.12+ as required by the pinned build tools. The recorded checks used Node.js 24.12.0.
+
+```sh
+git clone https://github.com/veniameen/gotipe-vue-headless-example.git
+cd gotipe-vue-headless-example
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. For a production build:
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+No account, API key, storage service or GoTipe Cloud instance is required. The lockfile pins the dependency tree.
+
+## What the example demonstrates
+
+- **Selection:** the Bold button uses `@mousedown.prevent` before `editor.chain().focus().toggleBold().run()`. Clicking the toolbar retains the selection in the document.
+- **Reactive controls:** `useEditorState` reads toolbar state for Bold and disabled Undo/Redo buttons.
+- **Ownership:** `useEditorStatus` creates and destroys the editor with the component; `EditorContent` mounts the document surface. The parent observes lifecycle events and never calls `destroy` itself.
+- **Failure:** **Try invalid document** mounts an unregistered block type. The actual creation error appears in an alert. **Mount fresh notes** recovers through a new instance.
+
+The initial `content` is HTML. `getMarkdown()` converts the current document; this example does not retain a Markdown source snapshot or promise untouched-byte preservation. Nothing is saved to a browser store or server. Remounting restores the original notes and resets undo history.
+
+The JavaScript engine is selected explicitly. The exact Vite alias from `@gotipe/core` to `@gotipe/core/js` removes the optional WASM loading path while preserving subpaths such as `@gotipe/core/presets`. All styling is application-owned CSS; no ready-made GoTipe editor UI or commercial theme is included.
+
+## Validation and scope
+
+Runtime pins are `@gotipe/core` 0.1.6, `@gotipe/vue` 0.1.2 and Vue 3.5.45. Build pins are Vite 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14 and TypeScript 5.9.3.
+
+On November 30, 2026, strict typechecking and the production build passed. Native browser checks exercised selected-word Bold, Undo/Redo, Cyrillic/emoji replacement and exact Undo, destruction after unmount, a fresh document/history after remount, and the creation error followed by recovery. Tab focus was visible; disabled history buttons were skipped. Layouts were checked at 320, 375, 768, 1024 and 1440 px without observed horizontal overflow or overlapping buttons.
+
+Light and dark palettes were inspected. The light check used a local test fixture selecting Vite's compiled light variables; it did not test an operating-system theme transition. These are scoped maintainer checks, not an IME or cross-browser test suite, a library CI result, or evidence of external adoption.
+
+## License and attribution
+
+This example is [MIT-licensed](LICENSE). It adapts the minimal integration pattern from the MIT [GoTipe Vue adapter](https://github.com/veniameen/gotipe/tree/main/packages/vue). GoTipe core, its Markdown dependency and the Vue adapter are MIT. Dependencies retain their own licenses.
+
+GoTipe's separate ready-made editor UI and themes have [commercial licenses](https://gotipe.com/docs/resources/licensing/); they are not included here.
+
+Maintainer example, prepared with AI assistance and checked against the package source, a production build and actual browser interactions.
+
+[Vue integration guide](https://gotipe.com/docs/frameworks/vue/) · [GoTipe source](https://github.com/veniameen/gotipe) · [Integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml)
