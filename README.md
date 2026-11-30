@@ -2,6 +2,8 @@
 
 A small Vue 3 example using the MIT GoTipe core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
+[Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
+
 ## Run
 
 Use Node.js 20.19+ or 22.12+ as required by the pinned build tools. The recorded checks used Node.js 24.12.0.
@@ -21,6 +23,8 @@ npm run preview -- --host 127.0.0.1
 ```
 
 No account, API key, storage service or GoTipe Cloud instance is required. The lockfile pins the dependency tree.
+
+The live example is built and deployed by [GitHub Actions](https://github.com/veniameen/gotipe-vue-headless-example/actions/workflows/pages.yml). Deployment uses the repository subpath; local development keeps Vite's normal root URL.
 
 ## What the example demonstrates
 
