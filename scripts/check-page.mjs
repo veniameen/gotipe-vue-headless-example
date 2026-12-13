@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+const files = JSON.parse(await readFile(new URL("../dist/stackblitz/files.json", import.meta.url), "utf8"));
+const page = "https://veniameen.github.io/gotipe-vue-headless-example/";
+const preview = "https://gotipe.com/brand/social-preview.png";
+
+assert.equal(html.match(/<h1>/g)?.length, 1);
+assert.match(html, /<header>[\s\S]*@mousedown\.prevent[\s\S]*<\/header>\s*<div id="app"><\/div>/);
+const fallback = html.match(/<noscript>([\s\S]+?)<\/noscript>/)?.[1];
+assert.ok(fallback?.includes('href="https://github.com/veniameen/gotipe-vue-headless-example"'));
+assert.doesNotMatch(files["src/App.vue"], /<(?:main|header|footer|h1)>/);
+
+const footer = html.match(/<footer>([\s\S]+?)<\/footer>/)?.[1];
+assert.ok(footer?.includes("AI assistance") && footer.includes("commercial licenses"));
+const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replaceAll("&amp;", "&"));
+assert.deepEqual(links, [
+  "https://gotipe.com/docs/frameworks/vue/?utm_source=github_pages&utm_medium=referral&utm_campaign=vue_toolbar_selection",
+  "https://gotipe.com/docs/resources/licensing/",
+  "https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml",
+  "https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=Vue%20toolbar%20selection%20and%20Undo",
+]);
+assert.ok(files["README.md"].includes(links[3]));
+assert.equal(files["index.html"], await readFile(new URL("../index.html", import.meta.url), "utf8"));
+
+const meta = Object.fromEntries([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
+  .map(([, key, value]) => [key, value]));
+assert.ok(html.includes(`<link rel="canonical" href="${page}"`));
+assert.equal(meta["og:url"], page);
+assert.ok(meta.description?.includes("Vue 3"));
+assert.equal(meta["twitter:card"], "summary_large_image");
+for (const channel of ["og", "twitter"]) {
+  assert.equal(meta[`${channel}:title`], html.match(/<title>(.+?)<\/title>/)?.[1]);
+  assert.equal(meta[`${channel}:description`], meta.description);
+  assert.equal(meta[`${channel}:image`], preview);
+  assert.ok(meta[`${channel}:image:alt`]?.includes("GoTipe"));
+}
+console.log("Verified the Vue page, guide and feedback links, and sharing metadata.");

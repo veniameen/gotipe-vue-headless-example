@@ -29,6 +29,7 @@ const sourcePaths = [
   "package-lock.json",
   "package.json",
   "scripts/build-stackblitz.mjs",
+  "scripts/check-page.mjs",
   "src/App.vue",
   "src/NotesEditor.vue",
   "src/main.ts",

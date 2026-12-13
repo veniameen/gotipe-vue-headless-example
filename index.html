@@ -4,9 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GoTipe: a Vue toolbar that keeps the selection</title>
+    <meta name="description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <link rel="canonical" href="https://veniameen.github.io/gotipe-vue-headless-example/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GoTipe" />
+    <meta property="og:url" content="https://veniameen.github.io/gotipe-vue-headless-example/" />
+    <meta property="og:title" content="GoTipe: a Vue toolbar that keeps the selection" />
+    <meta property="og:description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <meta property="og:image" content="https://gotipe.com/brand/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GoTipe: a Vue toolbar that keeps the selection" />
+    <meta name="twitter:description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <meta name="twitter:image" content="https://gotipe.com/brand/social-preview.png" />
+    <meta name="twitter:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”" />
   </head>
   <body>
-    <div id="app"></div>
+    <main>
+      <header>
+        <p>GoTipe · Vue 3 example</p>
+        <h1>A toolbar that keeps the selection</h1>
+        <p>Select <strong>word</strong> in the editable paragraph, then click Bold. Try Undo and Redo.</p>
+        <p>
+          The button uses <code>@mousedown.prevent</code> and
+          <code>editor.chain().focus().toggleBold().run()</code>.
+        </p>
+      </header>
+
+      <div id="app"></div>
+      <noscript>
+        <p>Enable JavaScript to try the toolbar or <a href="https://github.com/veniameen/gotipe-vue-headless-example">read the example source</a>.</p>
+      </noscript>
+
+      <footer>
+        <p>
+          This example uses the MIT-licensed GoTipe core and Vue adapter, with application-owned styles.
+          GoTipe's separate ready-made editor UI and themes use commercial licenses.
+        </p>
+        <p>
+          <a href="https://gotipe.com/docs/frameworks/vue/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=vue_toolbar_selection">Vue integration guide</a>
+          · <a href="https://gotipe.com/docs/resources/licensing/">Licensing</a>
+          · <a href="https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml">Integration help</a>
+          · <a href="https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&amp;title=Vue%20toolbar%20selection%20and%20Undo" target="_blank" rel="noopener noreferrer">Share your result publicly on GitHub</a>
+        </p>
+        <p>Maintainer example. Prepared with AI assistance; validation is recorded in the accompanying README.</p>
+      </footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

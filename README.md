@@ -36,6 +36,10 @@ No account, API key, storage service or GoTipe Cloud instance is required. The l
 
 The live example is built and deployed by [GitHub Actions](https://github.com/veniameen/gotipe-vue-headless-example/actions/workflows/pages.yml). Deployment uses the repository subpath; local development keeps Vite's normal root URL.
 
+The built HTML includes the selection tip, guide and feedback links even when JavaScript
+is disabled. Vue mounts the interactive editor between the introduction and footer.
+The build checks the published HTML and the sources bundled for StackBlitz.
+
 ## Launcher build
 
 After Vite builds the editor, `npm run build` runs `scripts/build-stackblitz.mjs`
