@@ -10,6 +10,10 @@ Edits remain temporary until you sign in to StackBlitz and fork or save the proj
 they do not change this repository. The hosted launcher URL is the reusable entry
 point, not the URL of an unsaved StackBlitz session.
 
+After Bold, look for `**word**` in the generated Markdown. Did Undo remove just the four asterisks?
+[Share your result on GitHub](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=Vue%20toolbar%20selection%20and%20Undo) if you tried it.
+One sentence about the sample is enough. The report is public. Leave out private documents and credentials.
+
 ## Run
 
 Use Node.js 20.19+ or 22.12+ as required by the pinned build tools. The recorded checks used Node.js 24.12.0.

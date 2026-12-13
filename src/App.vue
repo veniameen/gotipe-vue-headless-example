@@ -84,6 +84,7 @@ async function replaceEditor(next: "unmount" | "notes" | "invalid") {
         <a href="https://gotipe.com/docs/frameworks/vue/">Vue integration guide</a>
         · <a href="https://gotipe.com/docs/resources/licensing/">Licensing</a>
         · <a href="https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml">Integration help</a>
+        · <a href="https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&amp;title=Vue%20toolbar%20selection%20and%20Undo" target="_blank" rel="noopener noreferrer">Share your result publicly on GitHub</a>
       </p>
       <p>Maintainer example. Prepared with AI assistance; validation is recorded in the accompanying README.</p>
     </footer>
