@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   build:
+    env:
+      PUBLISH_PAGES: ${{ github.repository == 'veniameen/gotipe-vue-headless-example' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -26,13 +28,16 @@ jobs:
           node-version: 24.12.0
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build -- --base=/gotipe-vue-headless-example/
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+      - run: npm run build -- --base=${{ env.PUBLISH_PAGES == 'true' && '/gotipe-vue-headless-example/' || '/' }}
+      - if: env.PUBLISH_PAGES == 'true'
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - if: env.PUBLISH_PAGES == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: dist
 
   deploy:
+    if: github.repository == 'veniameen/gotipe-vue-headless-example' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -1,6 +1,6 @@
 # GoTipe with Vue: keep the selection when a toolbar is clicked
 
-A small Vue 3 example using the MIT GoTipe core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
+This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
 [Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
 · [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
@@ -16,16 +16,26 @@ One sentence about the sample is enough. The report is public. Leave out private
 
 ## Run
 
-Use Node.js 20.19+ or 22.12+ as required by the pinned build tools. The recorded checks used Node.js 24.12.0.
+Use Node.js 20.19+ or 22.12+ and npm. The recorded checks used Node.js 24.12.0.
+Choose one way to get the project.
+
+- [Download the source ZIP](https://github.com/veniameen/gotipe-vue-headless-example/archive/refs/heads/main.zip) without a GitHub account. Extract it and open a terminal in `gotipe-vue-headless-example-main`.
+- For your own GitHub repository, select **Use this template** → **Create a new repository** on [the example page](https://github.com/veniameen/gotipe-vue-headless-example). Clone your copy and open its folder.
+- To clone the original with Git, run the commands below.
 
 ```sh
 git clone https://github.com/veniameen/gotipe-vue-headless-example.git
 cd gotipe-vue-headless-example
+```
+
+From the project folder containing `package.json`, install the dependencies and start Vite.
+
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the local address printed by Vite. For a production build:
+Open the local address printed by Vite. To preview a production build, stop the dev server with Ctrl+C and run the following commands.
 
 ```sh
 npm run build
@@ -34,7 +44,7 @@ npm run preview -- --host 127.0.0.1
 
 No account, API key, storage service or GoTipe Cloud instance is required. The lockfile pins the dependency tree.
 
-The live example is built and deployed by [GitHub Actions](https://github.com/veniameen/gotipe-vue-headless-example/actions/workflows/pages.yml). Deployment uses the repository subpath; local development keeps Vite's normal root URL.
+The [GitHub Actions workflow](https://github.com/veniameen/gotipe-vue-headless-example/actions/workflows/pages.yml) builds copies at the root URL. Only `main` in `veniameen/gotipe-vue-headless-example` publishes the demo to GitHub Pages. You can run your copy without enabling Pages.
 
 The built HTML includes the selection tip, guide and feedback links even when JavaScript
 is disabled. Vue mounts the interactive editor between the introduction and footer.
