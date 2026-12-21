@@ -24,6 +24,13 @@ assert.deepEqual(links, [
 assert.ok(files["README.md"].includes(links[3]));
 assert.equal(files["index.html"], await readFile(new URL("../index.html", import.meta.url), "utf8"));
 
+const markdown = "src/MarkdownFile.vue";
+assert.ok(files["README.md"].includes("[" + markdown + "](" + markdown + ")"));
+assert.equal(files[markdown], await readFile(new URL("../" + markdown, import.meta.url), "utf8"));
+const { dependencies } = JSON.parse(files["package.json"]);
+const lock = JSON.parse(files["package-lock.json"]);
+assert.equal(dependencies["@gotipe/markdown"], lock.packages["node_modules/@gotipe/markdown"].version);
+
 const meta = Object.fromEntries([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
   .map(([, key, value]) => [key, value]));
 assert.ok(html.includes(`<link rel="canonical" href="${page}"`));

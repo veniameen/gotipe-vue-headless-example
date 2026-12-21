@@ -2,6 +2,8 @@
 
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
+Already have a Markdown file? [Edit a deadline without rewriting the YAML header](#edit-an-existing-markdown-file-in-vue).
+
 [Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
 · [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
 
@@ -50,6 +52,71 @@ The built HTML includes the selection tip, guide and feedback links even when Ja
 is disabled. Vue mounts the interactive editor between the introduction and footer.
 The build checks the published HTML and the sources bundled for StackBlitz.
 
+## Edit an existing Markdown file in Vue
+
+Suppose an agent wrote a plan with a YAML header and a deadline. Can you change Friday
+to Monday and keep the header, link and line endings? The toolbar demo starts from
+HTML. Its `getMarkdown()` output cannot recover a file's original formatting.
+
+Use [src/MarkdownFile.vue](src/MarkdownFile.vue) for an existing file. The component
+reads the source once and emits the full updated text with its file ID. This template
+already includes its dependencies. To try it in another Vue 3 project, copy the component
+next to `App.vue` and install the versions used here.
+
+```sh
+npm install @gotipe/core@0.1.6 @gotipe/markdown@0.1.3 @gotipe/vue@0.1.2
+```
+
+Use Vue 3.5.2 or newer in the 3.x line for strict TypeScript with this adapter.
+In a local copy of this template, replace `src/App.vue` with the following example
+and [start Vite](#run). The page header still describes the original toolbar demo.
+
+```vue
+<script setup lang="ts">
+import { reactive, ref } from "vue";
+import MarkdownFile from "./MarkdownFile.vue";
+
+const files = reactive<Record<string, string>>({
+  "plan.md": "---\r\ntitle: Plan\r\n---\r\n\r\nDue Friday\r\n\r\n[Notes](notes.md)\r\n",
+  "notes.md": "__Notes__\n\nDraft A\n",
+});
+const active = ref("plan.md");
+
+function remember(id: string, text: string) {
+  files[id] = text;
+}
+</script>
+
+<template>
+  <div class="toolbar">
+    <button v-for="(_, id) in files" :key="id" :aria-pressed="active === id" @click="active = id">
+      {{ id }}
+    </button>
+  </div>
+  <MarkdownFile :key="active" :file-id="active" :source="files[active]" @change="remember" />
+  <pre>{{ JSON.stringify(files[active]) }}</pre>
+</template>
+```
+
+1. In `plan.md`, replace `Friday` with `Monday`. The quoted text below the editor
+   should change only at the deadline. The visible `\r\n` pairs show Windows line endings.
+2. Open `notes.md`, append `1` to `Draft A`, then switch back. Look for Monday and
+   the original link. Reopen the notes and check for `Draft A1` and the double underscores.
+3. For your own plan, pass the text your app loaded locally. Compare the returned
+   text with your original before saving. Keep private documents out of online sandboxes.
+
+Each file gets a fresh editor and undo history through `:key`. Each edit advances
+the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
+Surrounding syntax sometimes requires a change outside the edited block.
+The example keeps drafts in memory until a page reload. Your app handles persistence.
+If an agent changes the same file, compare revisions before writing. Resolve conflicts
+first, then use a new key when opening the accepted revision. Keep that key stable
+while typing.
+
+[Ask about your Vue integration](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file).
+Which edit did you make, and what survived reopening? Say whether you used the
+sample or your own file. Replies are public. Omit file names, private text and links.
+
 ## Launcher build
 
 After Vite builds the editor, `npm run build` runs `scripts/build-stackblitz.mjs`
@@ -79,13 +146,13 @@ a generated page or a saved session URL alone does not establish those results.
 - **Ownership:** `useEditorStatus` creates and destroys the editor with the component; `EditorContent` mounts the document surface. The parent observes lifecycle events and never calls `destroy` itself.
 - **Failure:** **Try invalid document** mounts an unregistered block type. The actual creation error appears in an alert. **Mount fresh notes** recovers through a new instance.
 
-The initial `content` is HTML. `getMarkdown()` converts the current document; this example does not retain a Markdown source snapshot or promise untouched-byte preservation. Nothing is saved to a browser store or server. Remounting restores the original notes and resets undo history.
+In the default toolbar demo, the initial `content` is HTML. `getMarkdown()` converts the current document; this example does not retain a Markdown source snapshot or promise untouched-byte preservation. Nothing is saved to a browser store or server. Remounting restores the original notes and resets undo history.
 
 The JavaScript engine is selected explicitly. The exact Vite alias from `@gotipe/core` to `@gotipe/core/js` removes the optional WASM loading path while preserving subpaths such as `@gotipe/core/presets`. All styling is application-owned CSS; no ready-made GoTipe editor UI or commercial theme is included.
 
 ## Validation and scope
 
-Runtime pins are `@gotipe/core` 0.1.6, `@gotipe/vue` 0.1.2 and Vue 3.5.45. Build pins are Vite 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14 and TypeScript 5.9.3.
+Runtime pins are `@gotipe/core` 0.1.6, `@gotipe/markdown` 0.1.3, `@gotipe/vue` 0.1.2 and Vue 3.5.45. Build pins are Vite 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14 and TypeScript 5.9.3.
 
 On November 30, 2026, strict typechecking and the production build passed. Native browser checks exercised selected-word Bold, Undo/Redo, Cyrillic/emoji replacement and exact Undo, destruction after unmount, a fresh document/history after remount, and the creation error followed by recovery. Tab focus was visible; disabled history buttons were skipped. Layouts were checked at 320, 375, 768, 1024 and 1440 px without observed horizontal overflow or overlapping buttons.
 
