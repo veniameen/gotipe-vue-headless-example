@@ -25,8 +25,11 @@ assert.ok(files["README.md"].includes(links[3]));
 assert.equal(files["index.html"], await readFile(new URL("../index.html", import.meta.url), "utf8"));
 
 const markdown = "src/MarkdownFile.vue";
-assert.ok(files["README.md"].includes("[" + markdown + "](" + markdown + ")"));
-assert.equal(files[markdown], await readFile(new URL("../" + markdown, import.meta.url), "utf8"));
+assert.ok(files["README.md"].includes(`[${markdown}](${markdown})`));
+assert.equal(files[markdown], await readFile(new URL(`../${markdown}`, import.meta.url), "utf8"));
+const archive = `${page}gotipe-vue-markdown.zip`;
+assert.ok(files["README.md"].includes(`](${archive})`));
+assert.ok(files["README.md"].includes(`](${archive}.sha256)`));
 const { dependencies } = JSON.parse(files["package.json"]);
 const lock = JSON.parse(files["package-lock.json"]);
 assert.equal(dependencies["@gotipe/markdown"], lock.packages["node_modules/@gotipe/markdown"].version);

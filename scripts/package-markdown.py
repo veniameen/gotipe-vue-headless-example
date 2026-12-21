@@ -1,0 +1,108 @@
+"""Pack the README's Vue file example and check a clean install from the ZIP."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from subprocess import run
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZipInfo
+
+DIST = Path(__file__).resolve().parents[1] / "dist"
+NAME = "gotipe-vue-markdown"
+INDEX = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Markdown files in Vue</title>
+  </head>
+  <body>
+    <main>
+      <h1>Two Markdown files</h1>
+      <p>Change Friday to Monday, switch files and come back. Reloading resets both drafts.</p>
+      <div id="app"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+"""
+GUIDE = """# Two Markdown files in Vue
+
+In this folder, use Node.js 24 and npm. Installation needs registry access.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. Replace Friday with Monday in plan.md.
+Switch to notes.md and back. In the quoted text the deadline should be the
+only change. The YAML header, line endings and link should still be there.
+Reloading the page resets the in-memory drafts.
+
+See [App.vue](src/App.vue) for the file key and [MarkdownFile.vue](src/MarkdownFile.vue)
+for the source snapshot. Keep your own data local. Compare the returned text and
+check the latest revision before writing anything back to a real file.
+
+[Integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file).
+Say whether you used a sample or your own file and what survived reopening.
+Replies are public. Leave out paths, real file names, credentials and document content.
+
+[Source](https://github.com/veniameen/gotipe-vue-headless-example) · [MIT](LICENSE).
+Prepared with AI assistance.
+"""
+
+
+def project(source):
+    # Reuse the public launcher inputs. Never walk the working directory.
+    files = {path: source[path] for path in (
+        "LICENSE", "vite.config.ts", "tsconfig.json", "src/main.ts",
+        "src/MarkdownFile.vue", "src/styles.css",
+    )}
+    app, = re.findall(r"^```vue\n(.*?)^```$", source["README.md"], re.M | re.S)
+    files.update({"src/App.vue": app, "index.html": INDEX, "README.md": GUIDE})
+
+    package = json.loads(source["package.json"])
+    lock = json.loads(source["package-lock.json"])
+    root = lock["packages"][""]
+    package["name"] = lock["name"] = root["name"] = NAME
+    del package["scripts"]["postbuild"]
+    del package["devDependencies"]["@stackblitz/sdk"]
+    del root["devDependencies"]["@stackblitz/sdk"]
+    del lock["packages"]["node_modules/@stackblitz/sdk"]
+    files["package.json"] = json.dumps(package, indent=2) + "\n"
+    files["package-lock.json"] = json.dumps(lock, indent=2) + "\n"
+    return files
+
+
+def main():
+    source = json.loads((DIST / "stackblitz/files.json").read_bytes())
+    files = project(source)
+    with TemporaryDirectory() as tmp:
+        archive = Path(tmp, NAME + ".zip")
+        with ZipFile(archive, "w") as out:
+            for path, text in sorted(files.items()):
+                entry = ZipInfo(f"{NAME}/{path}")
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                out.writestr(entry, text.encode("utf-8"))
+
+        root = Path(tmp, NAME)
+        with ZipFile(archive) as check:
+            check.extractall(tmp)
+        for path, text in files.items():
+            if (root / path).read_bytes() != text.encode("utf-8"):
+                raise ValueError(f"Unexpected archive content for {path}")
+        run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=root, check=True)
+        run(["npm", "run", "build"], cwd=root, check=True)
+
+        data = archive.read_bytes()
+        digest = sha256(data).hexdigest()
+        (DIST / archive.name).write_bytes(data)
+        (DIST / (archive.name + ".sha256")).write_text(f"{digest}  {archive.name}\n", encoding="ascii")
+        print(f"Verified {len(files)} Markdown example files. SHA-256 {digest}")
+
+
+if __name__ == "__main__":
+    main()

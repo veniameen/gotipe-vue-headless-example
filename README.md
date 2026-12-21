@@ -3,6 +3,8 @@
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
 Already have a Markdown file? [Edit a deadline without rewriting the YAML header](#edit-an-existing-markdown-file-in-vue).
+[Download the Vue Markdown project](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
+([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256)).
 
 [Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
 · [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
@@ -58,6 +60,17 @@ Suppose an agent wrote a plan with a YAML header and a deadline. Can you change 
 to Monday and keep the header, link and line endings? The toolbar demo starts from
 HTML. Its `getMarkdown()` output cannot recover a file's original formatting.
 
+To run the two-file example, extract the [Markdown ZIP](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
+and open a terminal in `gotipe-vue-markdown`. Use Node.js 24 and npm.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. Installation needs registry access.
+The ZIP contains the following example as `src/App.vue`.
+
 Use [src/MarkdownFile.vue](src/MarkdownFile.vue) for an existing file. The component
 reads the source once and emits the full updated text with its file ID. This template
 already includes its dependencies. To try it in another Vue 3 project, copy the component
@@ -68,8 +81,7 @@ npm install @gotipe/core@0.1.6 @gotipe/markdown@0.1.3 @gotipe/vue@0.1.2
 ```
 
 Use Vue 3.5.2 or newer in the 3.x line for strict TypeScript with this adapter.
-In a local copy of this template, replace `src/App.vue` with the following example
-and [start Vite](#run). The page header still describes the original toolbar demo.
+The parent keeps both drafts. Switching files creates a fresh editor for the selected draft.
 
 ```vue
 <script setup lang="ts">
@@ -116,6 +128,13 @@ while typing.
 [Ask about your Vue integration](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file).
 Which edit did you make, and what survived reopening? Say whether you used the
 sample or your own file. Replies are public. Omit file names, private text and links.
+
+## Building the Markdown download
+
+After `npm run build`, run `python3 -B scripts/package-markdown.py` with Python 3.9+
+to reproduce the archive. It uses the public source list and the Vue snippet above.
+CI installs and builds the extracted project before publishing the archive and checksum.
+The ZIP omits the StackBlitz launcher, SDK and CI workflow.
 
 ## Launcher build
 
