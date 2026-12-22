@@ -31,6 +31,8 @@ const sourcePaths = [
   "scripts/build-stackblitz.mjs",
   "scripts/check-page.mjs",
   "scripts/package-markdown.py",
+  "scripts/plan.mjs",
+  "scripts/check-local-preview.mjs",
   "src/App.vue",
   "src/MarkdownFile.vue",
   "src/NotesEditor.vue",

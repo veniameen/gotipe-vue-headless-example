@@ -71,6 +71,22 @@ npm run dev -- --host 127.0.0.1
 Open the local address printed by Vite. Installation needs registry access.
 The ZIP contains the following example as `src/App.vue`.
 
+**Try your own plan without changing the code.** In the extracted Markdown
+project, stop Vite with Ctrl+C. Keep the file outside the project. After
+`npm ci`, you can disconnect. For a UTF-8 file up to 1 MiB, run:
+
+```sh
+node scripts/plan.mjs "../my-plan.md"
+```
+
+Open the printed address on this computer. Keep it private. The example
+uses the name `plan.md` for your copy. Edit one word, switch to `notes.md`
+and back, then compare the quoted text with the original. Reload to discard
+edits and see the initial copy. The command never writes your file. It
+serves the snapshot on loopback until you stop it with Ctrl+C. Restart
+the command to read a newer revision. Use trusted files and avoid following
+links in a private draft.
+
 Use [src/MarkdownFile.vue](src/MarkdownFile.vue) for an existing file. The component
 reads the source once and emits the full updated text with its file ID. This template
 already includes its dependencies. To try it in another Vue 3 project, copy the component
@@ -88,8 +104,9 @@ The parent keeps both drafts. Switching files creates a fresh editor for the sel
 import { reactive, ref } from "vue";
 import MarkdownFile from "./MarkdownFile.vue";
 
+const props = defineProps<{ initialPlan?: string }>();
 const files = reactive<Record<string, string>>({
-  "plan.md": "---\r\ntitle: Plan\r\n---\r\n\r\nDue Friday\r\n\r\n[Notes](notes.md)\r\n",
+  "plan.md": props.initialPlan ?? "---\r\ntitle: Plan\r\n---\r\n\r\nDue Friday\r\n\r\n[Notes](notes.md)\r\n",
   "notes.md": "__Notes__\n\nDraft A\n",
 });
 const active = ref("plan.md");
@@ -114,8 +131,12 @@ function remember(id: string, text: string) {
    should change only at the deadline. The visible `\r\n` pairs show Windows line endings.
 2. Open `notes.md`, append `1` to `Draft A`, then switch back. Look for Monday and
    the original link. Reopen the notes and check for `Draft A1` and the double underscores.
-3. For your own plan, pass the text your app loaded locally. Compare the returned
+3. In your own app, pass the locally loaded text as `initialPlan`. Compare the returned
    text with your original before saving. Keep private documents out of online sandboxes.
+
+Wait for your first read before mounting `App`. It uses `initialPlan` only
+once. To reopen a newer revision, resolve any pending edits before mounting
+`App` with a new key.
 
 Each file gets a fresh editor and undo history through `:key`. Each edit advances
 the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
@@ -133,7 +154,8 @@ sample or your own file. Replies are public. Omit file names, private text and l
 
 After `npm run build`, run `python3 -B scripts/package-markdown.py` with Python 3.9+
 to reproduce the archive. It uses the public source list and the Vue snippet above.
-CI installs and builds the extracted project before publishing the archive and checksum.
+CI installs and builds the extracted project, then runs the local preview tests
+on a temporary file before publishing the archive and checksum.
 The ZIP omits the StackBlitz launcher, SDK and CI workflow.
 
 ## Launcher build

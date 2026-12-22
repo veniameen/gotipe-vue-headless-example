@@ -27,6 +27,18 @@ INDEX = """<!doctype html>
   </body>
 </html>
 """
+BOOT = """import { createApp } from "vue";
+import App from "./App.vue";
+import "./styles.css";
+
+const seed = document.getElementById("local-plan");
+const initialPlan: unknown = seed ? JSON.parse(seed.textContent ?? "") : undefined;
+if (initialPlan !== undefined && typeof initialPlan !== "string") {
+  throw new Error("Expected Markdown text.");
+}
+seed?.remove();
+createApp(App, { initialPlan }).mount("#app");
+"""
 GUIDE = """# Two Markdown files in Vue
 
 In this folder, use Node.js 24 and npm. Installation needs registry access.
@@ -40,6 +52,21 @@ Open the local address printed by Vite. Replace Friday with Monday in plan.md.
 Switch to notes.md and back. In the quoted text the deadline should be the
 only change. The YAML header, line endings and link should still be there.
 Reloading the page resets the in-memory drafts.
+
+## Try your own plan
+
+Stop Vite with Ctrl+C. After installation, you can disconnect. Keep a trusted
+UTF-8 Markdown file up to 1 MiB outside this folder and substitute its path.
+
+```sh
+node scripts/plan.mjs "../my-plan.md"
+```
+
+Open the printed address on this computer and keep it private. The local
+server holds a snapshot in memory. In `plan.md`, edit one word, switch to
+`notes.md` and return. Compare the quoted text with your original. Reloading
+restores the initial snapshot. Your file stays untouched. Avoid following
+links in the draft. Stop with Ctrl+C and restart to read a new version.
 
 See [App.vue](src/App.vue) for the file key and [MarkdownFile.vue](src/MarkdownFile.vue)
 for the source snapshot. Keep your own data local. Compare the returned text and
@@ -57,11 +84,11 @@ Prepared with AI assistance.
 def project(source):
     # Reuse the public launcher inputs. Never walk the working directory.
     files = {path: source[path] for path in (
-        "LICENSE", "vite.config.ts", "tsconfig.json", "src/main.ts",
+        "LICENSE", "vite.config.ts", "tsconfig.json", "scripts/plan.mjs",
         "src/MarkdownFile.vue", "src/styles.css",
     )}
     app, = re.findall(r"^```vue\n(.*?)^```$", source["README.md"], re.M | re.S)
-    files.update({"src/App.vue": app, "index.html": INDEX, "README.md": GUIDE})
+    files.update({"src/App.vue": app, "src/main.ts": BOOT, "index.html": INDEX, "README.md": GUIDE})
 
     package = json.loads(source["package.json"])
     lock = json.loads(source["package-lock.json"])
@@ -96,6 +123,9 @@ def main():
                 raise ValueError(f"Unexpected archive content for {path}")
         run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=root, check=True)
         run(["npm", "run", "build"], cwd=root, check=True)
+
+        test = DIST.parent / "scripts" / "check-local-preview.mjs"
+        run(["node", "--test", str(test)], cwd=root, check=True)
 
         data = archive.read_bytes()
         digest = sha256(data).hexdigest()
