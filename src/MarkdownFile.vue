@@ -22,11 +22,15 @@ const rawMark = defineExtension({
 const { editor, error } = useEditorStatus({
   engine: "js",
   extensions: [FullPreset, rawBlock, rawMark],
-  content: parsed.doc,
+  // An empty document needs the editor’s initial editable paragraph.
+  ...(parsed.doc.blocks.length ? { content: parsed.doc } : {}),
   onUpdate({ editor: updated }) {
     const next = serializeMarkdown(updated.getJSON(), snapshot);
-    snapshot = next.snapshot;
-    emit("change", fileId, next.text);
+    // Undo of the first edit must restore the opening header and blank lines.
+    snapshot = !parsed.snapshot.blocks.length && !next.snapshot.blocks.length
+      ? parsed.snapshot
+      : next.snapshot;
+    emit("change", fileId, snapshot.text);
   },
   host: {
     onError(failure) {

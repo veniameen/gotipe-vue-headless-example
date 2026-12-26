@@ -1,5 +1,6 @@
 """Pack the README's Vue file example and check a clean install from the ZIP."""
 
+from argparse import ArgumentParser
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -68,6 +69,10 @@ server holds a snapshot in memory. In `plan.md`, edit one word, switch to
 restores the initial snapshot. Your file stays untouched. Avoid following
 links in the draft. Stop with Ctrl+C and restart to read a new version.
 
+Starting with an empty file or just a YAML header? Type `1` in the editor.
+Undo should restore the original text, including blank lines. Redo, switch to
+`notes.md` and back, and look for the `1` in the quoted text.
+
 See [App.vue](src/App.vue) for the file key and [MarkdownFile.vue](src/MarkdownFile.vue)
 for the source snapshot. Keep your own data local. Compare the returned text and
 check the latest revision before writing anything back to a real file.
@@ -104,6 +109,9 @@ def project(source):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", action="store_true", help="Test the extracted Vue app in Chromium.")
+    args = parser.parse_args()
     source = json.loads((DIST / "stackblitz/files.json").read_bytes())
     files = project(source)
     with TemporaryDirectory() as tmp:
@@ -126,6 +134,10 @@ def main():
 
         test = DIST.parent / "scripts" / "check-local-preview.mjs"
         run(["node", "--test", str(test)], cwd=root, check=True)
+
+        if args.browser:
+            browser_test = test.parent / "browser" / "check-markdown.mjs"
+            run(["node", "--test", str(browser_test)], cwd=root, check=True)
 
         data = archive.read_bytes()
         digest = sha256(data).hexdigest()

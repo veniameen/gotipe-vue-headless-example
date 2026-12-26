@@ -1,0 +1,8 @@
+{
+  "name": "gotipe-vue-browser-check",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.65.0"
+  }
+}

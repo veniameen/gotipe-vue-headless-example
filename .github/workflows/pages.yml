@@ -29,7 +29,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build -- --base=${{ env.PUBLISH_PAGES == 'true' && '/gotipe-vue-headless-example/' || '/' }}
-      - run: python3 -B scripts/package-markdown.py
+      - name: Install Chromium for the archive check
+        working-directory: scripts/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright-core install --only-shell chromium
+      - name: Build and test the Markdown download
+        run: python3 -B scripts/package-markdown.py --browser
       - if: env.PUBLISH_PAGES == 'true'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - if: env.PUBLISH_PAGES == 'true'

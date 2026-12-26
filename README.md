@@ -87,6 +87,10 @@ serves the snapshot on loopback until you stop it with Ctrl+C. Restart
 the command to read a newer revision. Use trusted files and avoid following
 links in a private draft.
 
+Starting with an empty file or just a YAML header? Type `1` in the editor.
+Undo should restore the original text, including blank lines. Redo, switch to
+`notes.md` and back, and look for the `1` in the quoted text.
+
 Use [src/MarkdownFile.vue](src/MarkdownFile.vue) for an existing file. The component
 reads the source once and emits the full updated text with its file ID. This template
 already includes its dependencies. To try it in another Vue 3 project, copy the component
@@ -154,9 +158,17 @@ sample or your own file. Replies are public. Omit file names, private text and l
 
 After `npm run build`, run `python3 -B scripts/package-markdown.py` with Python 3.9+
 to reproduce the archive. It uses the public source list and the Vue snippet above.
-CI installs and builds the extracted project, then runs the local preview tests
-on a temporary file before publishing the archive and checksum.
-The ZIP omits the StackBlitz launcher, SDK and CI workflow.
+CI also checks typing, Undo, Redo and switching files in the extracted project.
+To run that check from a repository checkout after building, use these commands.
+
+```sh
+npm ci --prefix scripts/browser --ignore-scripts --no-audit --no-fund
+scripts/browser/node_modules/.bin/playwright-core install --only-shell chromium
+python3 -B scripts/package-markdown.py --browser
+```
+
+The browser check has its own lockfile. Both the ZIP and the StackBlitz project
+omit its dependencies. The ZIP also omits the StackBlitz launcher, SDK and CI workflow.
 
 ## Launcher build
 
