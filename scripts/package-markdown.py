@@ -72,6 +72,11 @@ line changed, all bytes outside it stayed intact. For a single tick, look for
 changed. Check that it was the intended task. For other edits, review the whole line.
 A match with **No change** means the file still contains the original text.
 
+For a wording check, try changing the date after `**[guide](./guide.md)**`.
+Check that the bold markers still surround the link. Undo before switching
+files and save again to compare the original bytes. Edits that need escaping
+or span several styles may reformat a block.
+
 If the copy differs, check which download you picked. Editing the plan again
 or downloading the sample notes resets the check. Save the plan again to retry.
 

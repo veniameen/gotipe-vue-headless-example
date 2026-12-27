@@ -309,6 +309,71 @@ test("one task toggle preserves a contiguous list, duplicate labels, YAML and CR
   await check(first);
 });
 
+test("replacing the second marked deadline and undoing it preserve both tasks' underscores", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const file = join(dir, "deadlines.md");
+  const path = join(dir, "saved.md");
+  const task = "- [ ] Ship __Friday__ now\n";
+  const original = task + task;
+  await writeFile(file, original);
+  await picker.setInputFiles(file);
+  const editor = page.locator('[contenteditable="true"]');
+  await editor.getByText("Friday", { exact: true }).nth(1).dblclick();
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), "Friday");
+  await page.keyboard.insertText("Sunday");
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(task + task.replace("Friday", "Sunday")));
+  await checkCopy(page, path, /Only line 2 changed/);
+
+  await editor.focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(original));
+  assert.deepEqual(await readFile(file), Buffer.from(original));
+  await checkCopy(page, path, /No change from the opening file/);
+});
+
+test("a word beside a bold link preserves its syntax, paragraph wrapping, YAML and CRLF", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const file = join(dir, "guide plan.md");
+  const path = join(dir, "saved.md");
+  const original = "---\r\nid: 0042\r\n---\r\n\r\nSee\r\n**[bold link](./guide.md)** Friday\r\n";
+  await writeFile(file, original);
+  await picker.setInputFiles(file);
+  const editor = page.locator('[contenteditable="true"]');
+  await editor.getByText("Friday", { exact: false }).click();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowLeft");
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), "Friday");
+  await page.keyboard.insertText("Sunday");
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(original.replace("Friday", "Sunday")));
+  assert.deepEqual(await readFile(file), Buffer.from(original));
+  await checkCopy(page, path, /Only line 6 changed/);
+});
+
+test("text resembling Markdown stays literal and a full undo restores the opening bytes", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const path = join(dir, "saved.md");
+  const source = "Read __guide__ by Friday.\n";
+  await picker.setInputFiles({ name: "plan.md", buffer: Buffer.from(source), mimeType: "text/markdown" });
+  const editor = page.locator('[contenteditable="true"]');
+  await editor.getByText("Friday", { exact: false }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowLeft");
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), "Friday");
+  // Ending exactly at the closing ** would activate the editor's bold shortcut.
+  await page.keyboard.insertText("**Sunday** then");
+  assert.equal(await editor.innerText(), "Read guide by **Sunday** then.");
+  await requestCopy(page, path);
+  assert.ok((await readFile(path, "utf8")).includes("\\*\\*Sunday\\*\\*"));
+  await page.keyboard.press("ControlOrMeta+z");
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(source));
+  await checkCopy(page, path, /No change from the opening file/);
+});
+
 test("a word typed after a task toggle still reaches the downloaded plan", async (t) => {
   const { page, dir, picker } = await open(t);
   const file = join(dir, "draft.md");

@@ -223,10 +223,23 @@ The [download shortcut](src/useDraftDownload.ts) and optional [copy check](src/c
 belong to this local example. The copy check runs only in the extracted HTML.
 Each file gets a fresh editor and undo history through `:key`. Each edit advances
 the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
-For a single checkbox, the component tries changing one marker in the source.
-It parses that copy again and checks every block against the editor before using
-it. This applies to this example with Markdown 0.1.3. Other edits go through the
-regular serializer, which may reformat an edited list or surrounding syntax.
+To check a wording edit, try these two tasks in a local file.
+
+```md
+- [ ] Ship __Friday__ now
+- [ ] Ship __Friday__ now
+```
+
+Replace the second Friday with Sunday. Save a copy and look for **Only line 2 changed**.
+Both pairs of double underscores should still be there. Before switching files, undo
+the edit and save again. The copy should match the file you opened.
+
+This component uses the source positions from Markdown 0.1.3 for a checkbox or a
+text edit within one exactly mapped run. If that spelling differs from the regular
+output, the component checks the full document and nested block IDs on a fresh
+parse. Edits across formatting boundaries or text requiring Markdown escapes can
+still use the regular serializer and reformat an edited block.
+
 The example keeps drafts in memory until a page reload. Your app handles persistence.
 If an agent changes the same file, compare revisions before writing. Resolve conflicts
 first, then use a new key when opening the accepted revision. Keep that key stable
