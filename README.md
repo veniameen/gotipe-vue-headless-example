@@ -2,8 +2,8 @@
 
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
-Already have a Markdown file? [Edit a deadline and save a separate copy](#edit-an-existing-markdown-file-in-vue).
-The ZIP runs offline with Node.js 22, 24 or 26. You can skip npm for the preview.
+Already have a Markdown file? [Edit a copy offline](#edit-a-copy-offline).
+Extract the ZIP and open **Open.html** in a desktop browser. No terminal needed.
 [Download the Vue Markdown project](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
 ([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256)).
 
@@ -14,6 +14,8 @@ The StackBlitz launcher opens an editable copy without a GitHub import or an acc
 Edits remain temporary until you sign in to StackBlitz and fork or save the project;
 they do not change this repository. The hosted launcher URL is the reusable entry
 point, not the URL of an unsaved StackBlitz session.
+
+[Using Vue in your app?](#edit-an-existing-markdown-file-in-vue)
 
 After Bold, look for `**word**` in the generated Markdown. Did Undo remove just the four asterisks?
 [Share your result on GitHub](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=Vue%20toolbar%20selection%20and%20Undo) if you tried it.
@@ -61,37 +63,47 @@ Suppose an agent wrote a plan with a YAML header and a deadline. Can you change 
 to Monday and keep the header, link and line endings? The toolbar demo starts from
 HTML. Its `getMarkdown()` output cannot recover a file's original formatting.
 
-Extract the [Markdown ZIP](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
+For the [Vue source example](#change-the-vue-source), use Node.js and npm.
+For the offline editor, extract the [Markdown ZIP](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
 after checking its [SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256).
 
 ### Edit a copy offline
 
-With Node.js 22, 24 or 26, you can disconnect now. From the extracted
-`gotipe-vue-markdown` folder, run this command with the path to a trusted
-UTF-8 Markdown file up to 1 MiB. Keep the file outside the project.
+In the extracted `gotipe-vue-markdown` folder, double-click **Open.html**.
+Use a desktop browser. You can disconnect before opening it. No Node.js,
+npm or terminal is needed.
+
+1. Choose a trusted UTF-8 `.md` file up to 1 MiB. It opens as `plan.md`.
+2. Edit one word. Switch to `notes.md`, then back to `plan.md`.
+3. Press **Ctrl+S** (**Cmd+S** on Mac). Save `plan-copy.md` under a new
+   name if the destination already exists. Reopen the copy in a text editor.
+   Check the word, the header, links and line endings against the original.
+
+The original stays on disk. Reloading discards both drafts. To check a newer
+revision from an agent, open it in a separate tab and compare before replacing
+anything. The preview has no access to later changes on disk.
+
+[Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
+A short description of the result or where you stopped is enough. Replies are
+public. Leave out file names, paths, links and document content.
+
+### Open the same editor from a terminal
+
+If your browser restricts local HTML, use Node.js 22, 24 or 26. From the
+extracted folder, run the preview with the path to your Markdown file.
+This uses the bundled editor and needs no package install.
 
 ```sh
 node preview.mjs "../my-plan.md"
 ```
 
-Open the printed address on this computer. Keep it private. Avoid following
-links in the draft. The preview holds a snapshot in memory until you stop
-the server with Ctrl+C.
+Open the printed address on this computer and keep it private. Avoid following
+links in the draft. The same shortcuts save `plan-copy.md` or `notes-copy.md`
+depending on the active tab. Reloading restores the opening snapshot. Stop
+with Ctrl+C and restart the command to read a newer revision.
 
-1. In `plan.md`, change one word. Switch to `notes.md`, then back.
-2. Check the quoted Markdown below the editor. Press **Ctrl+S** (**Cmd+S**
-   on macOS) to download the active draft as `plan-copy.md`. Pick a new file.
-   The same shortcut in the notes tab downloads `notes-copy.md`.
-3. Reopen the downloaded file in your text editor and compare it with the
-   original. Did only that word change? Check the header, links and line endings.
-
-Reloading the page discards edits. Restart the command to read a newer file.
-The preview cannot see an agent's later edits. Compare both revisions before
-using a copy. The browser manages downloads. Check where it saved the file.
-
-[What survived reopening in your project?](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file)
-You can also tell us where you got stuck. GitHub replies are public. Leave
-out file names, paths, links, private text and customer information.
+[Vue integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file).
+This is a public form. Omit private details.
 
 ### Change the Vue source
 

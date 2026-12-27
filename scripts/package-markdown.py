@@ -1,6 +1,7 @@
 """Pack the README's Vue file example and check a clean install from the ZIP."""
 
 from argparse import ArgumentParser
+from base64 import b64encode
 from hashlib import sha256
 import json
 import os
@@ -20,7 +21,7 @@ INDEX = """<!doctype html>
     <title>Two Markdown files in Vue</title>
   </head>
   <body>
-    <main>
+    <main spellcheck="false">
       <h1>Two Markdown files</h1>
       <p>Change Friday to Monday, switch files and come back. Reloading resets both drafts.</p>
       <div id="app"></div>
@@ -32,6 +33,7 @@ INDEX = """<!doctype html>
 BOOT = """import { createApp } from "vue";
 import App from "./App.vue";
 import "./styles.css";
+import { openLocal } from "./openLocal";
 
 const seed = document.getElementById("local-plan");
 const initialPlan: unknown = seed ? JSON.parse(seed.textContent ?? "") : undefined;
@@ -39,38 +41,52 @@ if (initialPlan !== undefined && typeof initialPlan !== "string") {
   throw new Error("Expected Markdown text.");
 }
 seed?.remove();
-createApp(App, { initialPlan }).mount("#app");
+const picker = document.getElementById("local-file");
+if (picker instanceof HTMLInputElement) {
+  openLocal(picker, (plan) => createApp(App, { initialPlan: plan }).mount("#app"));
+} else {
+  createApp(App, { initialPlan }).mount("#app");
+}
 """
 GUIDE = """# Two Markdown files in Vue
 
 ## Edit a copy offline
 
-With Node.js 22, 24 or 26, you can disconnect now. From the extracted
-`gotipe-vue-markdown` folder, run this command with the path to a trusted
-UTF-8 Markdown file up to 1 MiB. Keep the file outside the project.
+In the extracted `gotipe-vue-markdown` folder, double-click **Open.html**.
+Use a desktop browser. You can disconnect before opening it. No Node.js,
+npm or terminal is needed.
+
+1. Choose a trusted UTF-8 `.md` file up to 1 MiB. It opens as `plan.md`.
+2. Edit one word. Switch to `notes.md`, then back to `plan.md`.
+3. Press **Ctrl+S** (**Cmd+S** on Mac). Save `plan-copy.md` under a new
+   name if the destination already exists. Reopen the copy in a text editor.
+   Check the word, the header, links and line endings against the original.
+
+The original stays on disk. Reloading discards both drafts. To check a newer
+revision from an agent, open it in a separate tab and compare before replacing
+anything. The preview has no access to later changes on disk.
+
+[Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
+A short description of the result or where you stopped is enough. Replies are
+public. Leave out file names, paths, links and document content.
+
+## Open the same editor from a terminal
+
+If your browser restricts local HTML, use Node.js 22, 24 or 26. From the
+extracted folder, run the preview with the path to your Markdown file.
+This uses the bundled editor and needs no package install.
 
 ```sh
 node preview.mjs "../my-plan.md"
 ```
 
-Open the printed address on this computer. Keep it private. Avoid following
-links in the draft. The preview holds a snapshot in memory until you stop
-the server with Ctrl+C.
+Open the printed address on this computer and keep it private. Avoid following
+links in the draft. The same shortcuts save `plan-copy.md` or `notes-copy.md`
+depending on the active tab. Reloading restores the opening snapshot. Stop
+with Ctrl+C and restart the command to read a newer revision.
 
-1. In `plan.md`, change one word. Switch to `notes.md`, then back.
-2. Check the quoted Markdown below the editor. Press **Ctrl+S** (**Cmd+S**
-   on macOS) to download the active draft as `plan-copy.md`. Pick a new file.
-   The same shortcut in the notes tab downloads `notes-copy.md`.
-3. Reopen the downloaded file in your text editor and compare it with the
-   original. Did only that word change? Check the header, links and line endings.
-
-Reloading the page discards edits. Restart the command to read a newer file.
-The preview cannot see an agent's later edits. Compare both revisions before
-using a copy. The browser manages downloads. Check where it saved the file.
-
-[What survived reopening in your project?](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file)
-You can also tell us where you got stuck. GitHub replies are public. Leave
-out file names, paths, links, private text and customer information.
+[Vue integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file).
+This is a public form. Omit private details.
 
 ## Run from source
 
@@ -123,7 +139,7 @@ def project(source):
     # Reuse the public launcher inputs. Never walk the working directory.
     files = {path: source[path] for path in (
         "LICENSE", "vite.config.ts", "tsconfig.json", "scripts/plan.mjs",
-        "src/MarkdownFile.vue", "src/styles.css", "src/useDraftDownload.ts", "scripts/serve-plan.mjs",
+        "src/MarkdownFile.vue", "src/openLocal.ts", "src/styles.css", "src/useDraftDownload.ts", "scripts/serve-plan.mjs",
     )}
     app, = re.findall(r"^```vue\n(.*?)^```$", source["README.md"], re.M | re.S)
     files.update({"src/App.vue": app, "src/main.ts": BOOT, "index.html": INDEX, "README.md": GUIDE})
@@ -142,8 +158,45 @@ def project(source):
     return files
 
 
+def local_html(files):
+    """Reuse the preview in one offline file. No external modules or local server."""
+    js = files["preview/assets/editor.js"]
+    css = files["preview/assets/editor.css"]
+    # Vue and the Markdown grammar contain literal comment markers. An opening
+    # script tag after one can put the HTML parser into double-escaped mode.
+    if re.search(r"</?script", js, re.I) or re.search(r"</style", css, re.I):
+        raise ValueError("Unexpected HTML delimiter in an inline asset.")
+    digest = b64encode(sha256(js.encode()).digest()).decode("ascii")
+    policy = (
+        "default-src 'none'; base-uri 'none'; form-action 'none'; "
+        f"script-src 'sha256-{digest}'; style-src 'unsafe-inline'"
+    )
+    return f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="{policy}" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GoTipe · Local Markdown copy</title>
+    <style>{css}</style>
+  </head>
+  <body>
+    <main spellcheck="false">
+      <h1>Edit a Markdown copy</h1>
+      <p id="file-status" role="status">Choose a trusted UTF-8 .md file up to 1 MiB. Your original stays on disk.</p>
+      <input id="local-file" type="file" accept=".md" aria-label="Open Markdown file" aria-describedby="file-status" disabled />
+      <noscript>Enable JavaScript in your browser to use the offline editor.</noscript>
+      <div id="app"></div>
+    </main>
+    <script type="module">{js}</script>
+  </body>
+</html>
+"""
+
+
 def build_preview(root, source):
-    """Build the same app as the source ZIP. Ship only its three static browser assets."""
+    """Build the Vue app once for both the local server and standalone file."""
     run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=root, check=True)
     run(["npm", "run", "build", "--", "--base=./"], cwd=root, check=True)
     dist = root / "dist"
@@ -162,6 +215,7 @@ def build_preview(root, source):
     if paths:
         raise ValueError(f"Unexpected production assets: {paths}")
     files["preview/index.html"] = page
+    files["Open.html"] = local_html(files)
     # Use the module shipped with the public build inputs, against this clean install.
     collector = root / "scripts/preview-notices.mjs"
     collector.write_bytes(source["scripts/preview-notices.mjs"].encode())
@@ -214,6 +268,9 @@ def main():
                 raise ValueError(f"Unexpected archive content for {path}")
         # No node_modules, package install or rebuild in the preview directory.
         check_preview(root, args.browser, prebuilt=True)
+        if args.browser:
+            test = DIST.parent / "scripts/browser/check-file.mjs"
+            run(["node", "--test", str(test)], cwd=root, check=True)
         run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=root, check=True)
         run(["npm", "run", "build"], cwd=root, check=True)
         check_preview(root, args.browser, prebuilt=False)

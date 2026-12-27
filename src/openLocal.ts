@@ -1,0 +1,57 @@
+// In the downloaded HTML, the browser provides read-only access to one selection.
+export function openLocal(input: HTMLInputElement, mount: (plan: string) => void) {
+  const hint = document.getElementById("file-status");
+  if (!hint) throw new Error("Missing file instructions.");
+  if (location.protocol !== "file:" || window.top !== window) {
+    hint.textContent = "Open the extracted Open.html file directly in your desktop browser.";
+    return;
+  }
+
+  // Keep the draft in this tab, including when a link is activated by keyboard.
+  function stayHere(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest("#app a")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }
+  window.addEventListener("click", stayHere, true);
+  window.addEventListener("auxclick", stayHere, true);
+  for (const name of ["dragover", "drop"]) {
+    window.addEventListener(name, (event) => {
+      if (event instanceof DragEvent && event.dataTransfer?.types.includes("Files")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  }
+
+  input.disabled = false;
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file || input.disabled) return;
+    input.value = "";
+    input.disabled = true;
+    const limit = 1024 * 1024;
+    let text: string;
+    try {
+      if (!/\.md$/i.test(file.name) || file.size > limit) throw new Error("Unsupported file.");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > limit || bytes.includes(0)) throw new Error("Invalid text.");
+      text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      hint.textContent = "Could not read the file. Choose a UTF-8 .md file up to 1 MiB.";
+      input.disabled = false;
+      input.focus();
+      return;
+    }
+
+    input.remove();
+    hint.textContent = "Opening plan.md…";
+    try {
+      mount(text);
+      hint.textContent = "Your file is open as plan.md. Press Ctrl+S (⌘S on Mac) to download a copy of the active draft. Reloading discards both drafts.";
+    } catch {
+      hint.textContent = "The editor could not open this document. Reload to try another file.";
+    }
+  });
+}

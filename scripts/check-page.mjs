@@ -32,8 +32,10 @@ assert.ok(files["README.md"].includes(`](${archive})`));
 assert.ok(files["README.md"].includes(`](${archive}.sha256)`));
 assert.ok(files["README.md"].includes('node preview.mjs "../my-plan.md"'));
 assert.ok(files["README.md"].includes("](src/useDraftDownload.ts)"));
+assert.ok(files["README.md"].includes("**Open.html**"));
+assert.ok(files["README.md"].includes("](#edit-a-copy-offline)"));
 assert.ok(files["README.md"].includes("](#edit-an-existing-markdown-file-in-vue)"));
-for (const path of ["scripts/preview.mjs", "scripts/serve-plan.mjs", "src/useDraftDownload.ts"]) {
+for (const path of ["src/openLocal.ts", "scripts/preview.mjs", "scripts/serve-plan.mjs", "src/useDraftDownload.ts"]) {
   assert.equal(files[path], await readFile(new URL("../" + path, import.meta.url), "utf8"));
 }
 const { dependencies } = JSON.parse(files["package.json"]);

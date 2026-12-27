@@ -3,8 +3,10 @@ import { onMounted, onUnmounted } from "vue";
 // Installed by the two-file example only. The caller owns the current Markdown snapshot.
 export function useDraftDownload(current: () => { id: string; text: string }) {
   function save(event: KeyboardEvent) {
+    const saveKey = event.key.toLowerCase() === "s" ||
+      (event.code === "KeyS" && /^\p{Letter}$/u.test(event.key) && !/\p{Script=Latin}/u.test(event.key));
     if (event.defaultPrevented || (!event.ctrlKey && !event.metaKey)
-      || event.shiftKey || event.altKey || event.key.toLowerCase() !== "s") return;
+      || event.shiftKey || event.altKey || !saveKey) return;
     event.preventDefault();
     if (event.repeat || event.isComposing) return;
     const root = document.getElementById("app");
