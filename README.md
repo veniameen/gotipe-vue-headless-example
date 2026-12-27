@@ -7,7 +7,8 @@ Extract the ZIP and open **Open.html** in a desktop browser. No terminal needed.
 [Download the Vue Markdown project](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
 ([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256)).
 
-[Try the live example](https://veniameen.github.io/gotipe-vue-headless-example/)
+[Try the toolbar](https://veniameen.github.io/gotipe-vue-headless-example/)
+· [Get the offline editor from the demo](https://veniameen.github.io/gotipe-vue-headless-example/#offline)
 · [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
 
 The StackBlitz launcher opens an editable copy without a GitHub import or an account.

@@ -4,20 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GoTipe: a Vue toolbar that keeps the selection</title>
-    <meta name="description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <meta name="description" content="Try Bold and Undo in a Vue 3 editor. Download the offline Markdown editor to change a task in your own file and check the saved copy." />
     <link rel="canonical" href="https://veniameen.github.io/gotipe-vue-headless-example/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GoTipe" />
     <meta property="og:url" content="https://veniameen.github.io/gotipe-vue-headless-example/" />
     <meta property="og:title" content="GoTipe: a Vue toolbar that keeps the selection" />
-    <meta property="og:description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <meta property="og:description" content="Try Bold and Undo in a Vue 3 editor. Download the offline Markdown editor to change a task in your own file and check the saved copy." />
     <meta property="og:image" content="https://gotipe.com/brand/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="GoTipe: a Vue toolbar that keeps the selection" />
-    <meta name="twitter:description" content="Select a word in a Vue 3 editor and click Bold. See how GoTipe keeps the selection and how Undo changes the Markdown." />
+    <meta name="twitter:description" content="Try Bold and Undo in a Vue 3 editor. Download the offline Markdown editor to change a task in your own file and check the saved copy." />
     <meta name="twitter:image" content="https://gotipe.com/brand/social-preview.png" />
     <meta name="twitter:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”" />
   </head>
@@ -30,6 +30,7 @@
         <p>
           The button uses <code>@mousedown.prevent</code> and
           <code>editor.chain().focus().toggleBold().run()</code>.
+          <a href="#offline">Edit your own file offline</a>.
         </p>
       </header>
 
@@ -37,6 +38,15 @@
       <noscript>
         <p>Enable JavaScript to try the toolbar or <a href="https://github.com/veniameen/gotipe-vue-headless-example">read the example source</a>.</p>
       </noscript>
+
+      <p id="offline" tabindex="-1">
+        <a href="https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip" download>Download the offline Markdown editor (ZIP)</a>
+        · <a href="https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256">SHA-256</a>.
+        Extract the ZIP and open <code>Open.html</code> on your computer. Choose a Markdown file,
+        tick a task and press Ctrl+S or Cmd+S. In the same tab, select the saved copy to see which line changed.
+        <a href="https://github.com/veniameen/gotipe/issues/2">Did the right edit survive?</a>
+        Replies are public. Keep file names and text private.
+      </p>
 
       <footer>
         <p>

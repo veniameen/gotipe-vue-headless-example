@@ -28,6 +28,15 @@ const markdown = "src/MarkdownFile.vue";
 assert.ok(files["README.md"].includes(`[${markdown}](${markdown})`));
 assert.equal(files[markdown], await readFile(new URL(`../${markdown}`, import.meta.url), "utf8"));
 const archive = `${page}gotipe-vue-markdown.zip`;
+assert.ok(html.includes('href="#offline"'), "Missing link to the offline editor");
+const offline = html.match(/<p id="offline" tabindex="-1">([\s\S]+?)<\/p>/)?.[1];
+assert.ok(offline?.includes(`href="${archive}" download`));
+assert.ok(offline.includes(`href="${archive}.sha256"`));
+assert.ok(offline.includes('href="https://github.com/veniameen/gotipe/issues/2"'));
+for (const term of ["Open.html", "Ctrl+S", "Cmd+S", "same tab", "public"]) {
+  assert.ok(offline.includes(term), term);
+}
+assert.ok(files["README.md"].includes(`](${page}#offline)`));
 assert.ok(files["README.md"].includes(`](${archive})`));
 assert.ok(files["README.md"].includes(`](${archive}.sha256)`));
 assert.ok(files["README.md"].includes('node preview.mjs "../my-plan.md"'));
