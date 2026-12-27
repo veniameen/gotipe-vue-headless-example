@@ -67,7 +67,9 @@ npm or terminal is needed.
 For a plan with two similar tasks, tick the second one and save. **Copy matches**
 means every byte agrees with the plan at download. Check the reported line
 number against your original, counting the header and blank lines. If only one
-line changed, all bytes outside it stayed intact. Review the wording yourself.
+line changed, all bytes outside it stayed intact. For a single tick, look for
+**One byte changed** too. That means only the space or x inside one pair of brackets
+changed. Check that it was the intended task. For other edits, review the whole line.
 A match with **No change** means the file still contains the original text.
 
 If the copy differs, check which download you picked. Editing the plan again

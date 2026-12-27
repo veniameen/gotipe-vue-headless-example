@@ -87,7 +87,9 @@ npm or terminal is needed.
 For a plan with two similar tasks, tick the second one and save. **Copy matches**
 means every byte agrees with the plan at download. Check the reported line
 number against your original, counting the header and blank lines. If only one
-line changed, all bytes outside it stayed intact. Review the wording yourself.
+line changed, all bytes outside it stayed intact. For a single tick, look for
+**One byte changed** too. That means only the space or x inside one pair of brackets
+changed. Check that it was the intended task. For other edits, review the whole line.
 A match with **No change** means the file still contains the original text.
 
 If the copy differs, check which download you picked. Editing the plan again
@@ -221,7 +223,10 @@ The [download shortcut](src/useDraftDownload.ts) and optional [copy check](src/c
 belong to this local example. The copy check runs only in the extracted HTML.
 Each file gets a fresh editor and undo history through `:key`. Each edit advances
 the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
-Surrounding syntax sometimes requires a change outside the edited block.
+For a single checkbox, the component tries changing one marker in the source.
+It parses that copy again and checks every block against the editor before using
+it. This applies to this example with Markdown 0.1.3. Other edits go through the
+regular serializer, which may reformat an edited list or surrounding syntax.
 The example keeps drafts in memory until a page reload. Your app handles persistence.
 If an agent changes the same file, compare revisions before writing. Resolve conflicts
 first, then use a new key when opening the accepted revision. Keep that key stable

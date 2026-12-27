@@ -23,7 +23,15 @@ function describeChange(original: string, copy: string): string {
   if (/[\r\n]/.test(original.slice(start, a)) || /[\r\n]/.test(copy.slice(start, b))) {
     return "Review the line breaks or changes across lines before replacing anything.";
   }
-  return "Only line " + line + " changed. Check that it is the line you meant.";
+  const summary = "Only line " + line + " changed. ";
+  if (a === start + 1 && b === a && original[start - 1] === "[" && original[a] === "]") {
+    const from = original[start];
+    const to = copy[start];
+    if ((from === " " && /[xX]/.test(to)) || (to === " " && /[xX]/.test(from))) {
+      return summary + "One byte changed from [" + from + "] to [" + to + "]. Check that it is the task you meant.";
+    }
+  }
+  return summary + "Check the whole line before replacing anything.";
 }
 
 // Keep the draft, path and comparison result out of both destinations.

@@ -170,7 +170,7 @@ test("reselect the saved plan, verify the second duplicate task and reject other
     await checkCopy(page, { name: "saved.md", mimeType: "text/markdown", buffer: Buffer.from(other) },
       /does not match/);
   }
-  await checkCopy(page, path, /matches.*Only line 9 changed/);
+  await checkCopy(page, path, /matches.*Only line 9 changed. One byte changed from \[ \] to \[x\]/);
   const requests = [];
   const context = page.context();
   await context.route("**/*", async (route) => {
@@ -244,7 +244,7 @@ test("no edit, delayed read after a new request and a retry on the same path", a
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /No change|matches/);
   await checkCopy(page, first, /does not match/);
   await checkCopy(page, second, /matches.*Only line 1 changed/);
-  await checkCopy(page, second, /matches.*Only line 1 changed/);
+  await checkCopy(page, second, /matches.*Only line 1 changed. Check the whole line/);
 });
 
 test("a failed read cannot leave a previous match visible", async (t) => {
@@ -266,4 +266,72 @@ test("a failed read cannot leave a previous match visible", async (t) => {
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
   await checkCopy(page, copy, /No change/);
   assert.equal(await page.locator("pre").textContent(), JSON.stringify("Plan\n"));
+});
+
+test("one task toggle preserves a contiguous list, duplicate labels, YAML and CRLF", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const original = "\uFEFF---\r\nid: 0042\r\n---\r\n\r\n## Release\r\n" +
+    "- [X] Done\r\n- [ ] Проверка 📝 e\u0301 [beta]\r\n- [ ] Проверка 📝 e\u0301 [beta]\r\n" +
+    "    - [ ]\tConfirm  \r\n\r\n[Guide](./docs)\r\n";
+  const file = join(dir, "check.md");
+  const path = join(dir, "saved.md");
+  await writeFile(file, original);
+  await picker.setInputFiles(file);
+  const tasks = page.getByRole("checkbox");
+  const check = async (expected) => {
+    await requestCopy(page, path);
+    assert.deepEqual(await readFile(path), Buffer.from(expected));
+    assert.deepEqual(await readFile(file), Buffer.from(original));
+  };
+  await tasks.nth(2).click();
+  const first = original.replace("[ ] Проверка 📝 e\u0301 [beta]\r\n    ", "[x] Проверка 📝 e\u0301 [beta]\r\n    ");
+  assert.notEqual(first, original);
+  await check(first);
+  await checkCopy(page, path, /Only line 8 changed. One byte changed from \[ \] to \[x\]/);
+  await tasks.nth(3).click();
+  const both = first.replace("[ ]\tConfirm", "[x]\tConfirm");
+  await check(both);
+  await tasks.first().click();
+  await check(both.replace("[X]", "[ ]"));
+  await page.locator('[contenteditable="true"]').first().focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await check(both);
+  await page.keyboard.press("ControlOrMeta+z");
+  await check(first);
+  await page.keyboard.press("ControlOrMeta+z");
+  await check(original);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await check(first);
+  await page.reload();
+  await picker.setInputFiles(path);
+  await tasks.nth(3).waitFor();
+  assert.deepEqual(await tasks.evaluateAll((items) => items.map((box) => box.checked)), [true, false, true, false]);
+  await check(first);
+});
+
+test("a word typed after a task toggle still reaches the downloaded plan", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const file = join(dir, "draft.md");
+  const path = join(dir, "saved.md");
+  const source = "- [ ] Submit\n\nFriday\n";
+  await writeFile(file, source);
+  await picker.setInputFiles(file);
+  await page.getByRole("checkbox").click();
+  await page.getByText("Friday", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" at noon");
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from("- [x] Submit\n\nFriday at noon\n"));
+  assert.deepEqual(await readFile(file), Buffer.from(source));
+});
+
+test("a task below an ordinary bullet keeps its tabs, brackets and trailing spaces", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const source = "- Ready\n  - [ ]\tShip [beta]  \n";
+  const path = join(dir, "checked.md");
+  await picker.setInputFiles({ name: "plan.md", buffer: Buffer.from(source), mimeType: "text/markdown" });
+  await page.getByRole("checkbox").click();
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(source.replace("[ ]", "[x]")));
+  await checkCopy(page, path, /Only line 2 changed. One byte changed/);
 });
