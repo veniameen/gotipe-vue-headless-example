@@ -76,16 +76,27 @@ npm or terminal is needed.
 1. Choose a trusted UTF-8 `.md` file up to 1 MiB. It opens as `plan.md`.
 2. Edit one word. Switch to `notes.md`, then back to `plan.md`.
 3. Press **Ctrl+S** (**Cmd+S** on Mac). Save `plan-copy.md` under a new
-   name if the destination already exists. Reopen the copy in a text editor.
-   Check the word, the header, links and line endings against the original.
+   name if the destination already exists.
+4. In the same tab, choose the downloaded copy with the file picker above the
+   editor. The check reads it locally and leaves your open draft alone.
+
+For a plan with two similar tasks, tick the second one and save. **Copy matches**
+means every byte agrees with the plan at download. Check the reported line
+number against your original, counting the header and blank lines. If only one
+line changed, all bytes outside it stayed intact. Review the wording yourself.
+A match with **No change** means the file still contains the original text.
+
+If the copy differs, check which download you picked. Editing the plan again
+or downloading the sample notes resets the check. Save the plan again to retry.
 
 The original stays on disk. Reloading discards both drafts. To check a newer
 revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
 [Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
-A short description of the result or where you stopped is enough. Replies are
-public. Leave out file names, paths, links and document content.
+A short public reply is optional. Say whether you used your own file or a
+sample, what you meant to change and whether it worked. If you got stuck,
+which step failed? Leave out files, names, paths, line numbers and private text.
 
 ### Open the same editor from a terminal
 
@@ -155,8 +166,9 @@ The parent keeps both drafts. Switching files creates a fresh editor for the sel
 import { reactive, ref } from "vue";
 import MarkdownFile from "./MarkdownFile.vue";
 import { useDraftDownload } from "./useDraftDownload";
+import type { PlanReview } from "./checkPlanCopy";
 
-const props = defineProps<{ initialPlan?: string }>();
+const props = defineProps<{ initialPlan?: string; review?: PlanReview }>();
 const files = reactive<Record<string, string>>({
   "plan.md": props.initialPlan ?? "---\r\ntitle: Plan\r\n---\r\n\r\nDue Friday\r\n\r\n[Notes](notes.md)\r\n",
   "notes.md": "__Notes__\n\nDraft A\n",
@@ -165,11 +177,12 @@ const active = ref("plan.md");
 
 // Only the local preview receives a file. The shortcut downloads a separate copy.
 if (props.initialPlan !== undefined) {
-  useDraftDownload(() => ({ id: active.value, text: files[active.value] }));
+  useDraftDownload(() => ({ id: active.value, text: files[active.value] }), props.review?.requested);
 }
 
 function remember(id: string, text: string) {
   files[id] = text;
+  if (id === "plan.md") props.review?.edited();
 }
 </script>
 
@@ -195,7 +208,8 @@ Wait for your first read before mounting `App`. It uses `initialPlan` only
 once. To reopen a newer revision, resolve any pending edits before mounting
 `App` with a new key.
 
-The [download shortcut](src/useDraftDownload.ts) belongs to this local example.
+The [download shortcut](src/useDraftDownload.ts) and optional [copy check](src/checkPlanCopy.ts)
+belong to this local example. The copy check runs only in the extracted HTML.
 Each file gets a fresh editor and undo history through `:key`. Each edit advances
 the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
 Surrounding syntax sometimes requires a change outside the edited block.

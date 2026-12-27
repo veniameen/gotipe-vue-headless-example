@@ -107,3 +107,117 @@ test("the physical Save key works with Cyrillic input", async (t) => {
   assert.deepEqual(await readFile(path), Buffer.from(text));
   assert.equal(await editor.evaluate((field) => field.spellcheck), false);
 });
+
+async function requestCopy(page, path) {
+  await page.locator('[contenteditable="true"]').waitFor();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.keyboard.press("ControlOrMeta+s"),
+  ]);
+  await file.saveAs(path);
+}
+
+async function checkCopy(page, file, expected) {
+  const input = page.getByLabel("Check saved plan copy");
+  await input.setInputFiles(file);
+  await page.waitForFunction(() => !document.getElementById("local-file")?.disabled);
+  const message = await page.locator("#file-status").textContent();
+  assert.match(message, expected);
+  assert.ok(message.includes("Optional public feedback in README.md."));
+  assert.equal(await input.inputValue(), "");
+}
+
+test("reselect the saved plan, verify the second duplicate task and reject other bytes", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const original = "\uFEFF---\r\nid: 0042\r\n---\r\n\r\n## Website\r\n- [ ] Check the links\r\n\r\n## Mobile\r\n- [ ] Check the links\r\n";
+  const file = join(dir, "private plan.md");
+  const path = join(dir, "saved.md");
+  await writeFile(file, original);
+  await picker.setInputFiles(file);
+  const compare = page.getByLabel("Check saved plan copy");
+  await compare.waitFor({ state: "visible" });
+  assert.equal(await compare.count(), 1);
+  assert.ok(await compare.isDisabled());
+  const tasks = page.getByRole("checkbox");
+  await tasks.nth(1).click();
+  await requestCopy(page, path);
+  const expected = original.replace("## Mobile\r\n- [ ]", "## Mobile\r\n- [x]");
+  assert.deepEqual(await readFile(path), Buffer.from(expected));
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/i);
+  const before = await page.locator("pre").textContent();
+  for (const other of [original, expected.slice(1), expected.replaceAll("\r\n", "\n"),
+    expected.replace("0042", "0043"), original.replace("[ ]", "[x]")]) {
+    await checkCopy(page, { name: "saved.md", mimeType: "text/markdown", buffer: Buffer.from(other) },
+      /does not match/);
+  }
+  await checkCopy(page, path, /matches.*Only line 9 changed/);
+  assert.equal(await page.locator("pre").textContent(), before);
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /private|Mobile|links|0042/);
+  await tasks.first().click();
+  assert.ok(await compare.isDisabled());
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
+  const both = join(dir, "both.md");
+  await requestCopy(page, both);
+  await checkCopy(page, path, /does not match/);
+  await checkCopy(page, both, /matches.*Review/);
+  await page.getByRole("button", { name: "notes.md" }).click();
+  await requestCopy(page, join(dir, "notes.md"));
+  assert.ok(await compare.isDisabled());
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
+  assert.deepEqual(await readFile(file), Buffer.from(original));
+});
+
+test("no edit, delayed read after a new request and a retry on the same path", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const input = page.getByLabel("Check saved plan copy");
+  const file = join(dir, "memo.md");
+  await writeFile(file, "Friday\n");
+  await picker.setInputFiles(file);
+  const first = join(dir, "first.md");
+  await requestCopy(page, first);
+  await checkCopy(page, first, /No change/);
+  await page.evaluate(() => {
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function () {
+      File.prototype.arrayBuffer = read;
+      return new Promise(resolve => {
+        window.resumeRead = () => resolve(read.call(this));
+      });
+    };
+  });
+  await input.setInputFiles(first);
+  await page.waitForFunction(() => !!window.resumeRead);
+  const editor = page.locator("[contenteditable=true]");
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  const second = join(dir, "second.md");
+  await requestCopy(page, second);
+  await page.evaluate(() => window.resumeRead());
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /No change|matches/);
+  await checkCopy(page, first, /does not match/);
+  await checkCopy(page, second, /matches.*Only line 1 changed/);
+  await checkCopy(page, second, /matches.*Only line 1 changed/);
+});
+
+test("a failed read cannot leave a previous match visible", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const original = join(dir, "sample.md");
+  await writeFile(original, "Plan\n");
+  await picker.setInputFiles(original);
+  const copy = join(dir, "copy.md");
+  await requestCopy(page, copy);
+  await checkCopy(page, copy, /No change/);
+  await page.evaluate(() => {
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function () {
+      File.prototype.arrayBuffer = read;
+      return Promise.reject(new Error("Cannot read this file"));
+    };
+  });
+  await checkCopy(page, copy, /Could not read/);
+  assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
+  await checkCopy(page, copy, /No change/);
+  assert.equal(await page.locator("pre").textContent(), JSON.stringify("Plan\n"));
+});

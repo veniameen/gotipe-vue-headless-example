@@ -43,7 +43,7 @@ if (initialPlan !== undefined && typeof initialPlan !== "string") {
 seed?.remove();
 const picker = document.getElementById("local-file");
 if (picker instanceof HTMLInputElement) {
-  openLocal(picker, (plan) => createApp(App, { initialPlan: plan }).mount("#app"));
+  openLocal(picker, (plan, review) => createApp(App, { initialPlan: plan, review }).mount("#app"));
 } else {
   createApp(App, { initialPlan }).mount("#app");
 }
@@ -59,16 +59,27 @@ npm or terminal is needed.
 1. Choose a trusted UTF-8 `.md` file up to 1 MiB. It opens as `plan.md`.
 2. Edit one word. Switch to `notes.md`, then back to `plan.md`.
 3. Press **Ctrl+S** (**Cmd+S** on Mac). Save `plan-copy.md` under a new
-   name if the destination already exists. Reopen the copy in a text editor.
-   Check the word, the header, links and line endings against the original.
+   name if the destination already exists.
+4. In the same tab, choose the downloaded copy with the file picker above the
+   editor. The check reads it locally and leaves your open draft alone.
+
+For a plan with two similar tasks, tick the second one and save. **Copy matches**
+means every byte agrees with the plan at download. Check the reported line
+number against your original, counting the header and blank lines. If only one
+line changed, all bytes outside it stayed intact. Review the wording yourself.
+A match with **No change** means the file still contains the original text.
+
+If the copy differs, check which download you picked. Editing the plan again
+or downloading the sample notes resets the check. Save the plan again to retry.
 
 The original stays on disk. Reloading discards both drafts. To check a newer
 revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
 [Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
-A short description of the result or where you stopped is enough. Replies are
-public. Leave out file names, paths, links and document content.
+A short public reply is optional. Say whether you used your own file or a
+sample, what you meant to change and whether it worked. If you got stuck,
+which step failed? Leave out files, names, paths, line numbers and private text.
 
 ## Open the same editor from a terminal
 
@@ -139,7 +150,7 @@ def project(source):
     # Reuse the public launcher inputs. Never walk the working directory.
     files = {path: source[path] for path in (
         "LICENSE", "vite.config.ts", "tsconfig.json", "scripts/plan.mjs",
-        "src/MarkdownFile.vue", "src/openLocal.ts", "src/styles.css", "src/useDraftDownload.ts", "scripts/serve-plan.mjs",
+        "src/MarkdownFile.vue", "src/checkPlanCopy.ts", "src/openLocal.ts", "src/styles.css", "src/useDraftDownload.ts", "scripts/serve-plan.mjs",
     )}
     app, = re.findall(r"^```vue\n(.*?)^```$", source["README.md"], re.M | re.S)
     files.update({"src/App.vue": app, "src/main.ts": BOOT, "index.html": INDEX, "README.md": GUIDE})

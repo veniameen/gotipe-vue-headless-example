@@ -1,7 +1,10 @@
 import { onMounted, onUnmounted } from "vue";
 
 // Installed by the two-file example only. The caller owns the current Markdown snapshot.
-export function useDraftDownload(current: () => { id: string; text: string }) {
+export function useDraftDownload(
+  current: () => { id: string; text: string },
+  requested?: (id: string, text: string) => void,
+) {
   function save(event: KeyboardEvent) {
     const saveKey = event.key.toLowerCase() === "s" ||
       (event.code === "KeyS" && /^\p{Letter}$/u.test(event.key) && !/\p{Script=Latin}/u.test(event.key));
@@ -19,6 +22,7 @@ export function useDraftDownload(current: () => { id: string; text: string }) {
     link.href = url;
     try {
       link.click();
+      requested?.(id, text);
     } finally {
       // Give the browser time to consume the URL before releasing the bytes.
       setTimeout(() => URL.revokeObjectURL(url), 1000);

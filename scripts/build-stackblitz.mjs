@@ -37,6 +37,7 @@ const sourcePaths = [
   "scripts/preview-notices.mjs",
   "src/useDraftDownload.ts",
   "src/openLocal.ts",
+  "src/checkPlanCopy.ts",
   "scripts/check-local-preview.mjs",
   "src/App.vue",
   "src/MarkdownFile.vue",

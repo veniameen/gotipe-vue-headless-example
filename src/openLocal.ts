@@ -1,5 +1,7 @@
+import { checkPlanCopy, type PlanReview } from "./checkPlanCopy";
+
 // In the downloaded HTML, the browser provides read-only access to one selection.
-export function openLocal(input: HTMLInputElement, mount: (plan: string) => void) {
+export function openLocal(input: HTMLInputElement, mount: (plan: string, review: PlanReview) => void) {
   const hint = document.getElementById("file-status");
   if (!hint) throw new Error("Missing file instructions.");
   if (location.protocol !== "file:" || window.top !== window) {
@@ -26,7 +28,7 @@ export function openLocal(input: HTMLInputElement, mount: (plan: string) => void
   }
 
   input.disabled = false;
-  input.addEventListener("change", async () => {
+  const choose = async () => {
     const file = input.files?.[0];
     if (!file || input.disabled) return;
     input.value = "";
@@ -45,13 +47,14 @@ export function openLocal(input: HTMLInputElement, mount: (plan: string) => void
       return;
     }
 
-    input.remove();
+    input.removeEventListener("change", choose);
     hint.textContent = "Opening plan.md…";
     try {
-      mount(text);
+      mount(text, checkPlanCopy(input, hint, text));
       hint.textContent = "Your file is open as plan.md. Press Ctrl+S (⌘S on Mac) to download a copy of the active draft. Reloading discards both drafts.";
     } catch {
       hint.textContent = "The editor could not open this document. Reload to try another file.";
     }
-  });
+  };
+  input.addEventListener("change", choose);
 }
