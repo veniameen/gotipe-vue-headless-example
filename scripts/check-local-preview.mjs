@@ -8,7 +8,7 @@ import { createInterface } from "node:readline";
 import { test } from "node:test";
 
 // The archive check invokes this test in a clean extraction.
-const run = ["scripts/plan.mjs"];
+const run = [process.env.GOTIPE_PREVIEW === "1" ? "preview.mjs" : "scripts/plan.mjs"];
 async function tempPlan(t) {
   const dir = await mkdtemp(join(tmpdir(), "vue-plan-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -87,6 +87,10 @@ test(
       "/package.json",
       "package.json",
       "src/main.ts",
+      "preview.mjs",
+      "scripts/serve-plan.mjs",
+      "preview/index.html",
+      "NOTICES.txt",
       "../local%20notes.md",
     ]) {
       assert.equal((await fetch(new URL(path, address))).status, 404);

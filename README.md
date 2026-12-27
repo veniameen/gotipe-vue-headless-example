@@ -2,7 +2,8 @@
 
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
-Already have a Markdown file? [Edit a deadline without rewriting the YAML header](#edit-an-existing-markdown-file-in-vue).
+Already have a Markdown file? [Edit a deadline and save a separate copy](#edit-an-existing-markdown-file-in-vue).
+The ZIP runs offline with Node.js 22, 24 or 26. You can skip npm for the preview.
 [Download the Vue Markdown project](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
 ([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256)).
 
@@ -60,8 +61,42 @@ Suppose an agent wrote a plan with a YAML header and a deadline. Can you change 
 to Monday and keep the header, link and line endings? The toolbar demo starts from
 HTML. Its `getMarkdown()` output cannot recover a file's original formatting.
 
-To run the two-file example, extract the [Markdown ZIP](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
-and open a terminal in `gotipe-vue-markdown`. Use Node.js 24 and npm.
+Extract the [Markdown ZIP](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
+after checking its [SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256).
+
+### Edit a copy offline
+
+With Node.js 22, 24 or 26, you can disconnect now. From the extracted
+`gotipe-vue-markdown` folder, run this command with the path to a trusted
+UTF-8 Markdown file up to 1 MiB. Keep the file outside the project.
+
+```sh
+node preview.mjs "../my-plan.md"
+```
+
+Open the printed address on this computer. Keep it private. Avoid following
+links in the draft. The preview holds a snapshot in memory until you stop
+the server with Ctrl+C.
+
+1. In `plan.md`, change one word. Switch to `notes.md`, then back.
+2. Check the quoted Markdown below the editor. Press **Ctrl+S** (**Cmd+S**
+   on macOS) to download the active draft as `plan-copy.md`. Pick a new file.
+   The same shortcut in the notes tab downloads `notes-copy.md`.
+3. Reopen the downloaded file in your text editor and compare it with the
+   original. Did only that word change? Check the header, links and line endings.
+
+Reloading the page discards edits. Restart the command to read a newer file.
+The preview cannot see an agent's later edits. Compare both revisions before
+using a copy. The browser manages downloads. Check where it saved the file.
+
+[What survived reopening in your project?](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Vue%20Markdown%20file)
+You can also tell us where you got stuck. GitHub replies are public. Leave
+out file names, paths, links, private text and customer information.
+
+### Change the Vue source
+
+To run the sample with two supplied notes, use Node.js 24 and npm in
+`gotipe-vue-markdown`.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -71,9 +106,9 @@ npm run dev -- --host 127.0.0.1
 Open the local address printed by Vite. Installation needs registry access.
 The ZIP contains the following example as `src/App.vue`.
 
-**Try your own plan without changing the code.** In the extracted Markdown
-project, stop Vite with Ctrl+C. Keep the file outside the project. After
-`npm ci`, you can disconnect. For a UTF-8 file up to 1 MiB, run:
+**Test your source changes with a real plan.** Stop Vite with Ctrl+C.
+After `npm ci`, you can disconnect. This command builds your edited source.
+The shorter command above always uses the included build.
 
 ```sh
 node scripts/plan.mjs "../my-plan.md"
@@ -107,6 +142,7 @@ The parent keeps both drafts. Switching files creates a fresh editor for the sel
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import MarkdownFile from "./MarkdownFile.vue";
+import { useDraftDownload } from "./useDraftDownload";
 
 const props = defineProps<{ initialPlan?: string }>();
 const files = reactive<Record<string, string>>({
@@ -114,6 +150,11 @@ const files = reactive<Record<string, string>>({
   "notes.md": "__Notes__\n\nDraft A\n",
 });
 const active = ref("plan.md");
+
+// Only the local preview receives a file. The shortcut downloads a separate copy.
+if (props.initialPlan !== undefined) {
+  useDraftDownload(() => ({ id: active.value, text: files[active.value] }));
+}
 
 function remember(id: string, text: string) {
   files[id] = text;
@@ -142,6 +183,7 @@ Wait for your first read before mounting `App`. It uses `initialPlan` only
 once. To reopen a newer revision, resolve any pending edits before mounting
 `App` with a new key.
 
+The [download shortcut](src/useDraftDownload.ts) belongs to this local example.
 Each file gets a fresh editor and undo history through `:key`. Each edit advances
 the [source snapshot](https://gotipe.com/docs/conversion/markdown/#with-an-editor).
 Surrounding syntax sometimes requires a change outside the edited block.
@@ -158,7 +200,9 @@ sample or your own file. Replies are public. Omit file names, private text and l
 
 After `npm run build`, run `python3 -B scripts/package-markdown.py` with Python 3.9+
 to reproduce the archive. It uses the public source list and the Vue snippet above.
-CI also checks typing, Undo, Redo and switching files in the extracted project.
+CI checks typing, Undo, Redo, switching files and reopening a saved copy
+in a fresh extraction before installing packages, then repeats the checks
+against the source build. Keep the MIT license and `NOTICES.txt` with the preview.
 To run that check from a repository checkout after building, use these commands.
 
 ```sh

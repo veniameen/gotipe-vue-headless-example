@@ -30,6 +30,12 @@ assert.equal(files[markdown], await readFile(new URL(`../${markdown}`, import.me
 const archive = `${page}gotipe-vue-markdown.zip`;
 assert.ok(files["README.md"].includes(`](${archive})`));
 assert.ok(files["README.md"].includes(`](${archive}.sha256)`));
+assert.ok(files["README.md"].includes('node preview.mjs "../my-plan.md"'));
+assert.ok(files["README.md"].includes("](src/useDraftDownload.ts)"));
+assert.ok(files["README.md"].includes("](#edit-an-existing-markdown-file-in-vue)"));
+for (const path of ["scripts/preview.mjs", "scripts/serve-plan.mjs", "src/useDraftDownload.ts"]) {
+  assert.equal(files[path], await readFile(new URL("../" + path, import.meta.url), "utf8"));
+}
 const { dependencies } = JSON.parse(files["package.json"]);
 const lock = JSON.parse(files["package-lock.json"]);
 assert.equal(dependencies["@gotipe/markdown"], lock.packages["node_modules/@gotipe/markdown"].version);
