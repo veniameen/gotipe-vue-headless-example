@@ -32,6 +32,10 @@ assert.ok(html.includes('href="#offline"'), "Missing link to the offline editor"
 const offline = html.match(/<p id="offline" tabindex="-1">([\s\S]+?)<\/p>/)?.[1];
 assert.ok(offline?.includes(`href="${archive}" download`));
 assert.ok(offline.includes(`href="${archive}.sha256"`));
+const single = page + "Open.html";
+assert.ok(offline.includes('href="' + single + '" download'));
+assert.ok(offline.includes('href="' + single + '.sha256"'));
+assert.ok(files["README.md"].includes("](" + single + ".sha256)"));
 assert.ok(offline.includes('href="https://github.com/veniameen/gotipe/issues/2"'));
 for (const term of ["Open.html", "Ctrl+S", "Cmd+S", "same tab", "public"]) {
   assert.ok(offline.includes(term), term);

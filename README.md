@@ -3,12 +3,13 @@
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
 Already have a Markdown file? [Edit a copy offline](#edit-a-copy-offline).
-Extract the ZIP and open **Open.html** in a desktop browser. No terminal needed.
+[Download Open.html from the demo](https://veniameen.github.io/gotipe-vue-headless-example/#offline)
+([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/Open.html.sha256)) and open the saved file in a desktop browser.
+For the editor and its source together, use the ZIP instead.
 [Download the Vue Markdown project](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip)
 ([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/gotipe-vue-markdown.zip.sha256)).
 
 [Try the toolbar](https://veniameen.github.io/gotipe-vue-headless-example/)
-· [Get the offline editor from the demo](https://veniameen.github.io/gotipe-vue-headless-example/#offline)
 · [Edit in StackBlitz](https://veniameen.github.io/gotipe-vue-headless-example/stackblitz/)
 
 The StackBlitz launcher opens an editable copy without a GitHub import or an account.
@@ -70,7 +71,9 @@ after checking its [SHA-256](https://veniameen.github.io/gotipe-vue-headless-exa
 
 ### Edit a copy offline
 
-In the extracted `gotipe-vue-markdown` folder, double-click **Open.html**.
+Double-click the saved **Open.html** or the identical file in the extracted ZIP.
+The file picker stays disabled on the web. The HTML source includes the license
+and dependency notices in the `licenses` template.
 Use a desktop browser. You can disconnect before opening it. No Node.js,
 npm or terminal is needed.
 
@@ -95,9 +98,11 @@ revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
 [Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
-A short public reply is optional. Say whether you used your own file or a
-sample, what you meant to change and whether it worked. If you got stuck,
-which step failed? Leave out files, names, paths, line numbers and private text.
+After a copy check you can also open this thread from the result. The link
+opens GitHub in a new tab. Posting is optional, public and requires sign-in.
+No draft or file details go into the link. Say whether you used your own
+file or a sample, what you meant to change and whether it worked. If you
+got stuck, which step failed? Leave out files, names, paths, line numbers and private text.
 
 ### Open the same editor from a terminal
 

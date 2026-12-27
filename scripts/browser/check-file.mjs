@@ -26,6 +26,9 @@ async function open(t) {
   await page.goto(url);
   const picker = page.getByLabel("Open Markdown file");
   assert.ok(await picker.isEnabled());
+  assert.equal(await page.locator("#file-status a").count(), 0);
+  const notices = await page.locator("#licenses").evaluate((tag) => tag.content.textContent);
+  assert.equal(notices, (await readFile("LICENSE", "utf8")) + "\n" + (await readFile("NOTICES.txt", "utf8")));
   t.after(() => {
     assert.deepEqual(external, []);
     assert.deepEqual(failures, []);
@@ -123,7 +126,13 @@ async function checkCopy(page, file, expected) {
   await page.waitForFunction(() => !document.getElementById("local-file")?.disabled);
   const message = await page.locator("#file-status").textContent();
   assert.match(message, expected);
-  assert.ok(message.includes("Optional public feedback in README.md."));
+  assert.ok(message.includes("Sign in") && message.includes("public"));
+  assert.doesNotMatch(message, /README/);
+  const link = page.locator("#file-status a");
+  assert.equal(await link.count(), 1);
+  assert.equal(await link.getAttribute("href"), "https://github.com/veniameen/gotipe/issues/2");
+  assert.equal(await link.getAttribute("target"), "_blank");
+  assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
   assert.equal(await input.inputValue(), "");
 }
 
@@ -151,10 +160,31 @@ test("reselect the saved plan, verify the second duplicate task and reject other
       /does not match/);
   }
   await checkCopy(page, path, /matches.*Only line 9 changed/);
+  const requests = [];
+  const context = page.context();
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    requests.push([request.method(), request.url(), request.headers().referer, request.postData()]);
+    await route.fulfill({ contentType: "text/html", body: "<title>Simulated reply page</title>" });
+  });
+  const reply = page.locator("#file-status a");
+  await reply.focus();
+  const [tab] = await Promise.all([
+    context.waitForEvent("page", { timeout: 5000 }),
+    reply.press("Enter"),
+  ]);
+  await tab.waitForLoadState();
+  assert.equal(await tab.evaluate(() => window.opener === null && !document.referrer), true);
+  assert.deepEqual(requests, [["GET", "https://github.com/veniameen/gotipe/issues/2", undefined, null]]);
+  await tab.close();
+  await context.unrouteAll();
+  assert.ok(await tasks.nth(1).isChecked());
+  assert.equal(await page.locator("#file-status a").count(), 1);
   assert.equal(await page.locator("pre").textContent(), before);
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /private|Mobile|links|0042/);
   await tasks.first().click();
   assert.ok(await compare.isDisabled());
+  assert.equal(await page.locator("#file-status a").count(), 0);
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
   const both = join(dir, "both.md");
   await requestCopy(page, both);
@@ -163,6 +193,7 @@ test("reselect the saved plan, verify the second duplicate task and reject other
   await page.getByRole("button", { name: "notes.md" }).click();
   await requestCopy(page, join(dir, "notes.md"));
   assert.ok(await compare.isDisabled());
+  assert.equal(await page.locator("#file-status a").count(), 0);
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /matches/);
   assert.deepEqual(await readFile(file), Buffer.from(original));
 });

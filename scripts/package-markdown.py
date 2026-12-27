@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from base64 import b64encode
 from hashlib import sha256
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -77,9 +78,11 @@ revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
 [Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
-A short public reply is optional. Say whether you used your own file or a
-sample, what you meant to change and whether it worked. If you got stuck,
-which step failed? Leave out files, names, paths, line numbers and private text.
+After a copy check you can also open this thread from the result. The link
+opens GitHub in a new tab. Posting is optional, public and requires sign-in.
+No draft or file details go into the link. Say whether you used your own
+file or a sample, what you meant to change and whether it worked. If you
+got stuck, which step failed? Leave out files, names, paths, line numbers and private text.
 
 ## Open the same editor from a terminal
 
@@ -169,8 +172,8 @@ def project(source):
     return files
 
 
-def local_html(files):
-    """Reuse the preview in one offline file. No external modules or local server."""
+def local_html(files, license_text):
+    """Keep the editor and its notices together when downloaded without the ZIP."""
     js = files["preview/assets/editor.js"]
     css = files["preview/assets/editor.css"]
     # Vue and the Markdown grammar contain literal comment markers. An opening
@@ -188,9 +191,11 @@ def local_html(files):
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="{policy}" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="An offline GoTipe example prepared with AI assistance." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GoTipe · Local Markdown copy</title>
     <style>{css}</style>
+    <template id="licenses">{escape(license_text, quote=False)}</template>
   </head>
   <body>
     <main spellcheck="false">
@@ -226,7 +231,6 @@ def build_preview(root, source):
     if paths:
         raise ValueError(f"Unexpected production assets: {paths}")
     files["preview/index.html"] = page
-    files["Open.html"] = local_html(files)
     # Use the module shipped with the public build inputs, against this clean install.
     collector = root / "scripts/preview-notices.mjs"
     collector.write_bytes(source["scripts/preview-notices.mjs"].encode())
@@ -238,6 +242,7 @@ def build_preview(root, source):
     if notes.returncode:
         raise RuntimeError(notes.stderr.decode())
     files["NOTICES.txt"] = notes.stdout.decode("utf-8")
+    files["Open.html"] = local_html(files, source["LICENSE"] + "\n" + files["NOTICES.txt"])
     return files
 
 
@@ -286,11 +291,12 @@ def main():
         run(["npm", "run", "build"], cwd=root, check=True)
         check_preview(root, args.browser, prebuilt=False)
 
-        data = archive.read_bytes()
-        digest = sha256(data).hexdigest()
-        (DIST / archive.name).write_bytes(data)
-        (DIST / (archive.name + ".sha256")).write_text(f"{digest}  {archive.name}\n", encoding="ascii")
-        print(f"Verified {len(files)} Markdown example files. SHA-256 {digest}")
+        for artifact in (archive, root / "Open.html"):
+            data = artifact.read_bytes()
+            digest = sha256(data).hexdigest()
+            (DIST / artifact.name).write_bytes(data)
+            (DIST / (artifact.name + ".sha256")).write_text(f"{digest}  {artifact.name}\n", encoding="ascii")
+            print(f"Verified {artifact.name}. SHA-256 {digest}")
 
 
 if __name__ == "__main__":

@@ -55,7 +55,13 @@ export function checkPlanCopy(input: HTMLInputElement, hint: HTMLElement, origin
     // A later save, another edit or downloading notes cancels this comparison.
     if (current !== target) return;
     input.disabled = false;
-    hint.textContent = verdict + " Optional public feedback in README.md.";
+    // Use a fixed destination. Never include a path, line number or draft in the link.
+    const reply = document.createElement("a");
+    reply.href = "https://github.com/veniameen/gotipe/issues/2";
+    reply.target = "_blank";
+    reply.rel = "noopener noreferrer";
+    reply.textContent = "Sign in to reply publicly on GitHub (new tab)";
+    hint.replaceChildren(verdict + " Want to share how it went? ", reply, ". Leave out file details.");
   });
 
   function reset(message: string) {

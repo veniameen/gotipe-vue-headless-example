@@ -5,7 +5,7 @@ export function openLocal(input: HTMLInputElement, mount: (plan: string, review:
   const hint = document.getElementById("file-status");
   if (!hint) throw new Error("Missing file instructions.");
   if (location.protocol !== "file:" || window.top !== window) {
-    hint.textContent = "Open the extracted Open.html file directly in your desktop browser.";
+    hint.textContent = "Download Open.html from the Vue demo and open the saved file directly in your desktop browser.";
     return;
   }
 
