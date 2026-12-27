@@ -120,6 +120,11 @@ async function requestCopy(page, path) {
   await file.saveAs(path);
 }
 
+const replyLinks = [
+  ["GitHub", "https://github.com/veniameen/gotipe/issues/2"],
+  ["Bluesky", "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i"],
+];
+
 async function checkCopy(page, file, expected) {
   const input = page.getByLabel("Check saved plan copy");
   await input.setInputFiles(file);
@@ -128,11 +133,17 @@ async function checkCopy(page, file, expected) {
   assert.match(message, expected);
   assert.ok(message.includes("Sign in") && message.includes("public"));
   assert.doesNotMatch(message, /README/);
-  const link = page.locator("#file-status a");
-  assert.equal(await link.count(), 1);
-  assert.equal(await link.getAttribute("href"), "https://github.com/veniameen/gotipe/issues/2");
-  assert.equal(await link.getAttribute("target"), "_blank");
-  assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+  const links = page.locator("#file-status a");
+  assert.equal(await links.count(), replyLinks.length);
+  for (const [i, [name, url]] of replyLinks.entries()) {
+    const link = links.nth(i);
+    assert.ok(await link.isVisible());
+    assert.equal(await link.textContent(), name);
+    assert.equal(await link.getAttribute("href"), url);
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+  }
+  assert.ok(message.includes("Leave out file details."));
   assert.equal(await input.inputValue(), "");
 }
 
@@ -167,19 +178,23 @@ test("reselect the saved plan, verify the second duplicate task and reject other
     requests.push([request.method(), request.url(), request.headers().referer, request.postData()]);
     await route.fulfill({ contentType: "text/html", body: "<title>Simulated reply page</title>" });
   });
-  const reply = page.locator("#file-status a");
-  await reply.focus();
-  const [tab] = await Promise.all([
-    context.waitForEvent("page", { timeout: 5000 }),
-    reply.press("Enter"),
-  ]);
-  await tab.waitForLoadState();
-  assert.equal(await tab.evaluate(() => window.opener === null && !document.referrer), true);
-  assert.deepEqual(requests, [["GET", "https://github.com/veniameen/gotipe/issues/2", undefined, null]]);
-  await tab.close();
+  for (const [i, [, url]] of replyLinks.entries()) {
+    const reply = page.locator("#file-status a").nth(i);
+    await reply.focus();
+    const [tab] = await Promise.all([
+      context.waitForEvent("page", { timeout: 5000 }),
+      reply.press("Enter"),
+    ]);
+    await tab.waitForLoadState();
+    assert.equal(await tab.evaluate(() => window.opener === null && !document.referrer), true);
+    assert.deepEqual(requests.splice(0), [["GET", url, undefined, null]]);
+    await tab.close();
+    assert.equal(await page.locator("pre").textContent(), before);
+  }
+  assert.deepEqual(requests, []);
   await context.unrouteAll();
   assert.ok(await tasks.nth(1).isChecked());
-  assert.equal(await page.locator("#file-status a").count(), 1);
+  assert.equal(await page.locator("#file-status a").count(), replyLinks.length);
   assert.equal(await page.locator("pre").textContent(), before);
   assert.doesNotMatch(await page.locator("#file-status").textContent(), /private|Mobile|links|0042/);
   await tasks.first().click();

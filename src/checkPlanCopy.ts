@@ -26,6 +26,18 @@ function describeChange(original: string, copy: string): string {
   return "Only line " + line + " changed. Check that it is the line you meant.";
 }
 
+// Keep the draft, path and comparison result out of both destinations.
+function replyLink(name: "GitHub" | "Bluesky") {
+  const link = document.createElement("a");
+  link.href = name === "GitHub"
+    ? "https://github.com/veniameen/gotipe/issues/2"
+    : "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = name;
+  return link;
+}
+
 export function checkPlanCopy(input: HTMLInputElement, hint: HTMLElement, original: string): PlanReview {
   input.setAttribute("aria-label", "Check saved plan copy");
   input.disabled = true;
@@ -55,13 +67,10 @@ export function checkPlanCopy(input: HTMLInputElement, hint: HTMLElement, origin
     // A later save, another edit or downloading notes cancels this comparison.
     if (current !== target) return;
     input.disabled = false;
-    // Use a fixed destination. Never include a path, line number or draft in the link.
-    const reply = document.createElement("a");
-    reply.href = "https://github.com/veniameen/gotipe/issues/2";
-    reply.target = "_blank";
-    reply.rel = "noopener noreferrer";
-    reply.textContent = "Sign in to reply publicly on GitHub (new tab)";
-    hint.replaceChildren(verdict + " Want to share how it went? ", reply, ". Leave out file details.");
+    hint.replaceChildren(
+      verdict + " Want to share how it went? Sign in to reply publicly on ",
+      replyLink("GitHub"), " or ", replyLink("Bluesky"), " (new tab). Leave out file details.",
+    );
   });
 
   function reset(message: string) {

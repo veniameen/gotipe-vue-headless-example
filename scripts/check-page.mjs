@@ -36,7 +36,16 @@ const single = page + "Open.html";
 assert.ok(offline.includes('href="' + single + '" download'));
 assert.ok(offline.includes('href="' + single + '.sha256"'));
 assert.ok(files["README.md"].includes("](" + single + ".sha256)"));
-assert.ok(offline.includes('href="https://github.com/veniameen/gotipe/issues/2"'));
+const replies = [
+  "https://github.com/veniameen/gotipe/issues/2",
+  "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i",
+];
+assert.deepEqual([...offline.matchAll(/href="([^"]+)"/g)].map(([, href]) => href), [
+  single, single + ".sha256", ...replies, archive, archive + ".sha256",
+]);
+for (const href of replies) {
+  assert.ok(files["README.md"].includes("](" + href + ")"));
+}
 for (const term of ["Open.html", "Ctrl+S", "Cmd+S", "same tab", "public"]) {
   assert.ok(offline.includes(term), term);
 }

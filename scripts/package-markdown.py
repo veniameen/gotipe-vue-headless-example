@@ -77,12 +77,15 @@ The original stays on disk. Reloading discards both drafts. To check a newer
 revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
-[Did the right edit survive reopening?](https://github.com/veniameen/gotipe/issues/2)
-After a copy check you can also open this thread from the result. The link
-opens GitHub in a new tab. Posting is optional, public and requires sign-in.
-No draft or file details go into the link. Say whether you used your own
-file or a sample, what you meant to change and whether it worked. If you
-got stuck, which step failed? Leave out files, names, paths, line numbers and private text.
+Did the right edit survive reopening? If you want to tell us, choose
+[GitHub](https://github.com/veniameen/gotipe/issues/2) or
+[Bluesky](https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i) after checking the copy.
+Each link opens a new tab when you're online. Sign in to reply publicly.
+Neither link includes any part of your file.
+
+Say whether you tried a sample or your own file, what you changed and
+what you saw after reopening. If you got stuck, which step failed?
+Leave out files, names, paths, line numbers and private text.
 
 ## Open the same editor from a terminal
 
