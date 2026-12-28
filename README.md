@@ -298,7 +298,7 @@ a generated page or a saved session URL alone does not establish those results.
 
 In the default toolbar demo, the initial `content` is HTML. `getMarkdown()` converts the current document; this example does not retain a Markdown source snapshot or promise untouched-byte preservation. Nothing is saved to a browser store or server. Remounting restores the original notes and resets undo history.
 
-The JavaScript engine is selected explicitly. The exact Vite alias from `@gotipe/core` to `@gotipe/core/js` removes the optional WASM loading path while preserving subpaths such as `@gotipe/core/presets`. All styling is application-owned CSS; no ready-made GoTipe editor UI or commercial theme is included.
+The JavaScript engine is selected explicitly. The exact Vite alias from `@gotipe/core` to `@gotipe/core/js` removes the optional WASM loading path while preserving subpaths such as `@gotipe/core/presets`. The app supplies its own toolbar and CSS.
 
 ## Validation and scope
 
@@ -312,7 +312,7 @@ Light and dark palettes were inspected. The light check used a local test fixtur
 
 This example is [MIT-licensed](LICENSE). It adapts the minimal integration pattern from the MIT [GoTipe Vue adapter](https://github.com/veniameen/gotipe/tree/main/packages/vue). GoTipe core, its Markdown dependency and the Vue adapter are MIT. Dependencies retain their own licenses.
 
-GoTipe's separate ready-made editor UI and themes have [commercial licenses](https://gotipe.com/docs/resources/licensing/); they are not included here.
+See [GoTipe licensing](https://gotipe.com/docs/resources/licensing/) for package and third-party notices.
 
 Maintainer example, prepared with AI assistance and checked against the package source, a production build and actual browser interactions.
 

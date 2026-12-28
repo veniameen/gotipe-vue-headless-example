@@ -13,7 +13,7 @@ assert.ok(fallback?.includes('href="https://github.com/veniameen/gotipe-vue-head
 assert.doesNotMatch(files["src/App.vue"], /<(?:main|header|footer|h1)>/);
 
 const footer = html.match(/<footer>([\s\S]+?)<\/footer>/)?.[1];
-assert.ok(footer?.includes("AI assistance") && footer.includes("commercial licenses"));
+assert.ok(footer?.includes("AI assistance") && footer.includes("MIT-licensed GoTipe core and Vue adapter"));
 const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replaceAll("&amp;", "&"));
 assert.deepEqual(links, [
   "https://gotipe.com/docs/frameworks/vue/?utm_source=github_pages&utm_medium=referral&utm_campaign=vue_toolbar_selection",
