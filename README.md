@@ -312,7 +312,7 @@ Light and dark palettes were inspected. The light check used a local test fixtur
 
 This example is [MIT-licensed](LICENSE). It adapts the minimal integration pattern from the MIT [GoTipe Vue adapter](https://github.com/veniameen/gotipe/tree/main/packages/vue). GoTipe core, its Markdown dependency and the Vue adapter are MIT. Dependencies retain their own licenses.
 
-See [GoTipe licensing](https://gotipe.com/docs/resources/licensing/) for package and third-party notices.
+See [GoTipe licensing](https://github.com/veniameen/gotipe/blob/main/docs-site/resources/licensing.md) for package and third-party notices.
 
 Maintainer example, prepared with AI assistance and checked against the package source, a production build and actual browser interactions.
 

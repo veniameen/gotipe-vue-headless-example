@@ -17,7 +17,7 @@ assert.ok(footer?.includes("AI assistance") && footer.includes("MIT-licensed GoT
 const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replaceAll("&amp;", "&"));
 assert.deepEqual(links, [
   "https://gotipe.com/docs/frameworks/vue/?utm_source=github_pages&utm_medium=referral&utm_campaign=vue_toolbar_selection",
-  "https://gotipe.com/docs/resources/licensing/",
+  "https://github.com/veniameen/gotipe/blob/main/docs-site/resources/licensing.md",
   "https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml",
   "https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=Vue%20toolbar%20selection%20and%20Undo",
 ]);
