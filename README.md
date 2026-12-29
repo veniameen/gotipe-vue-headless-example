@@ -160,16 +160,22 @@ Starting with an empty file or just a YAML header? Type `1` in the editor.
 Undo should restore the original text, including blank lines. Redo, switch to
 `notes.md` and back, and look for the `1` in the quoted text.
 
-Use [src/MarkdownFile.vue](src/MarkdownFile.vue) for an existing file. The component
-reads the source once and emits the full updated text with its file ID. This template
-already includes its dependencies. To try it in another Vue 3 project, copy the component
-next to `App.vue` and install the versions used here.
+### Add the file editor to an existing Vue 3 project
+
+If you downloaded the Markdown ZIP, it already contains this example.
+To try the `App.vue` below in another project, copy all three files next to it.
+
+- [src/MarkdownFile.vue](src/MarkdownFile.vue) reads the source once and emits each draft with its file ID.
+- [src/useDraftDownload.ts](src/useDraftDownload.ts) downloads a separate copy when you supply an initial plan.
+- [src/checkPlanCopy.ts](src/checkPlanCopy.ts) supplies the `PlanReview` type. The import is required even if you leave the optional `review` prop unset.
+
+Install the same GoTipe packages as the example.
 
 ```sh
-npm install @gotipe/core@0.1.6 @gotipe/markdown@0.1.3 @gotipe/vue@0.1.2
+npm install @gotipe/core@0.1.7 @gotipe/markdown@0.1.4 @gotipe/vue@0.1.7
 ```
 
-Use Vue 3.5.2 or newer in the 3.x line for strict TypeScript with this adapter.
+The Vue adapter supports Vue 3.4 and later in the 3.x line.
 The parent keeps both drafts. Switching files creates a fresh editor for the selected draft.
 
 ```vue
@@ -234,7 +240,13 @@ Replace the second Friday with Sunday. Save a copy and look for **Only line 2 ch
 Both pairs of double underscores should still be there. Before switching files, undo
 the edit and save again. The copy should match the file you opened.
 
-This component uses the source positions from Markdown 0.1.3 for a checkbox or a
+If you use an input method editor (IME), try replacing the bold word in
+`[03:12] Due __Friday__ at noon.` with `月曜日`. Reopen the downloaded copy.
+You should see `[03:12] Due __月曜日__ at noon.` in the Markdown, including
+the original brackets and both pairs of underscores. If an older copy of
+`Open.html` loses the bold formatting, download the current file above.
+
+This component uses the source positions from Markdown 0.1.4 for a checkbox or a
 text edit within one exactly mapped run. If that spelling differs from the regular
 output, the component checks the full document and nested block IDs on a fresh
 parse. Edits across formatting boundaries or text requiring Markdown escapes can
@@ -302,11 +314,16 @@ The JavaScript engine is selected explicitly. The exact Vite alias from `@gotipe
 
 ## Validation and scope
 
-Runtime pins are `@gotipe/core` 0.1.6, `@gotipe/markdown` 0.1.3, `@gotipe/vue` 0.1.2 and Vue 3.5.45. Build pins are Vite 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14 and TypeScript 5.9.3.
+Runtime pins are `@gotipe/core` 0.1.7, `@gotipe/markdown` 0.1.4, `@gotipe/vue` 0.1.7 and Vue 3.5.45. Build pins are Vite 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14 and TypeScript 5.9.3.
+
+On December 29, 2026, the two-file example passed strict type checking and
+production builds with Vue 3.4.38, 3.5.0 and 3.5.45. The [offline browser test](scripts/browser/check-file.mjs)
+uses Chromium’s composition commands to replace a bold word, checks the bytes
+on disk and reopens the copy. A physical input method may behave differently.
 
 On November 30, 2026, strict typechecking and the production build passed. Native browser checks exercised selected-word Bold, Undo/Redo, Cyrillic/emoji replacement and exact Undo, destruction after unmount, a fresh document/history after remount, and the creation error followed by recovery. Tab focus was visible; disabled history buttons were skipped. Layouts were checked at 320, 375, 768, 1024 and 1440 px without observed horizontal overflow or overlapping buttons.
 
-Light and dark palettes were inspected. The light check used a local test fixture selecting Vite's compiled light variables; it did not test an operating-system theme transition. These are scoped maintainer checks, not an IME or cross-browser test suite, a library CI result, or evidence of external adoption.
+Light and dark palettes were inspected. The light check used a local test fixture selecting Vite's compiled light variables; it did not test an operating-system theme transition. The November checks covered the toolbar example on the versions available at the time.
 
 ## License and attribution
 

@@ -333,6 +333,38 @@ test("replacing the second marked deadline and undoing it preserve both tasks' u
   await checkCopy(page, path, /No change from the opening file/);
 });
 
+test("an IME replacement keeps the selected word bold and the timestamp literal", async (t) => {
+  const { page, dir, picker } = await open(t);
+  const file = join(dir, "minutes.md");
+  const path = join(dir, "saved.md");
+  const original = "\uFEFF---\r\nid: 0042\r\n---\r\n\r\n[03:12] Due __Friday__ at noon.\r\n\r\n[Guide](./docs/start.md)\r\n";
+  const replacement = "月曜日";
+  const expected = original.replace("Friday", replacement);
+  await writeFile(file, original);
+  await picker.setInputFiles(file);
+  const editor = page.locator('[contenteditable="true"]');
+  await editor.getByText("Friday", { exact: true }).dblclick();
+  assert.equal(await page.evaluate(() => getSelection().toString()), "Friday");
+
+  // Insert through Chromium's composition path. Plain insertText misses this regression.
+  const input = await page.context().newCDPSession(page);
+  await input.send("Input.imeSetComposition", {
+    text: replacement, selectionStart: replacement.length, selectionEnd: replacement.length,
+  });
+  await input.send("Input.insertText", { text: replacement });
+  await input.detach();
+
+  await requestCopy(page, path);
+  assert.deepEqual(await readFile(path), Buffer.from(expected));
+  assert.deepEqual(await readFile(file), Buffer.from(original));
+  await checkCopy(page, path, /Only line 5 changed/);
+  await page.reload();
+  await picker.setInputFiles(path);
+  await editor.waitFor();
+  assert.equal(await page.locator("pre").textContent(), JSON.stringify(expected));
+  assert.ok(await editor.locator("strong, b").filter({ hasText: replacement }).isVisible());
+});
+
 test("a word beside a bold link preserves its syntax, paragraph wrapping, YAML and CRLF", async (t) => {
   const { page, dir, picker } = await open(t);
   const file = join(dir, "guide plan.md");

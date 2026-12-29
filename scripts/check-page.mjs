@@ -62,7 +62,20 @@ for (const path of ["src/openLocal.ts", "src/checkPlanCopy.ts", "scripts/preview
 }
 const { dependencies } = JSON.parse(files["package.json"]);
 const lock = JSON.parse(files["package-lock.json"]);
-assert.equal(dependencies["@gotipe/markdown"], lock.packages["node_modules/@gotipe/markdown"].version);
+// Include type-only imports. A reader copying only MarkdownFile.vue cannot compile App.vue.
+const [guide, app] = files["README.md"].split("```vue\n");
+assert.ok(app);
+const instructions = guide.slice(guide.lastIndexOf("\n### "));
+for (const [, path] of app.split("\n```")[0].matchAll(/from "\.\/([^"]+)"/g)) {
+  const name = "src/" + (path.endsWith(".vue") ? path : path + ".ts");
+  assert.ok(files[name] && instructions.includes("](" + name + ")"), "Missing file in setup instructions: " + name);
+}
+const required = ["@gotipe/core", "@gotipe/markdown", "@gotipe/vue"];
+for (const name of required) {
+  assert.equal(dependencies[name], lock.packages["node_modules/" + name].version);
+}
+const install = required.map((name) => name + "@" + dependencies[name]).join(" ");
+assert.ok(instructions.includes("npm install " + install + "\n"));
 
 const meta = Object.fromEntries([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
   .map(([, key, value]) => [key, value]));
