@@ -24,6 +24,15 @@ assert.deepEqual(links, [
 assert.ok(files["README.md"].includes(links[3]));
 assert.equal(files["index.html"], await readFile(new URL("../index.html", import.meta.url), "utf8"));
 
+const guidePath = "public/llms.txt";
+const agentGuide = await readFile(new URL("../dist/llms.txt", import.meta.url), "utf8");
+assert.equal(agentGuide, files[guidePath]);
+assert.ok(html.includes('rel="help" type="text/plain" href="./llms.txt"'));
+assert.ok(agentGuide.includes("#try-the-component-in-vue-playground"));
+assert.ok(files["README.md"].includes("## Try the component in Vue Playground"));
+assert.ok(files["src/playground/App.vue"].includes("Ship on **Friday**."));
+assert.ok(files["scripts/vue-playground.mjs"]);
+
 const markdown = "src/MarkdownFile.vue";
 assert.ok(files["README.md"].includes(`[${markdown}](${markdown})`));
 assert.equal(files[markdown], await readFile(new URL(`../${markdown}`, import.meta.url), "utf8"));

@@ -1,0 +1,15 @@
+# GoTipe with Vue 3
+
+> Two examples for different tasks. Use the online sandbox with sample text. Keep personal files on the user's machine.
+
+## Try the code
+
+- [Vue Playground link and steps](https://github.com/veniameen/gotipe-vue-headless-example#try-the-component-in-vue-playground). Follow the play.vuejs.org link in the guide. Replace Friday with Monday in the preview. The generated Markdown should read `Ship on **Monday**.`
+- [Single-file component](https://github.com/veniameen/gotipe-vue-headless-example/blob/main/src/playground/App.vue). The example parses a string into a document and shows getMarkdown() on changes. It does not preserve the original source bytes.
+- [Toolbar example](https://veniameen.github.io/gotipe-vue-headless-example/). Select a word, click Bold and undo. [Source](https://github.com/veniameen/gotipe-vue-headless-example/blob/main/src/NotesEditor.vue).
+
+## Work with local Markdown
+
+- [Offline editor and checksum](https://veniameen.github.io/gotipe-vue-headless-example/#offline). Download Open.html, verify its checksum and open the saved file in a desktop browser. Let the user select a trusted .md file. Change a task, save a separate copy and reopen the copy in the same tab. Check the line that changed. Do not ask for private text or file paths.
+- [Vue file component and dependencies](https://github.com/veniameen/gotipe-vue-headless-example#edit-an-existing-markdown-file-in-vue). Use a source snapshot per file. Review the diff before replacing an original.
+- [MIT license](https://github.com/veniameen/gotipe-vue-headless-example/blob/main/LICENSE). [Integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml) is public. Describe the symptom with sample text only.

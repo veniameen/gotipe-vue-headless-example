@@ -2,6 +2,9 @@
 
 This Vue 3 rich text editor uses Vite, TypeScript and GoTipe’s MIT-licensed core and Vue adapter. Select **word** in the editor, click **Bold**, and compare the document with the generated Markdown. Undo and redo the change, then unmount the editor to inspect cleanup.
 
+Want to change the code? [Try one Vue component in the browser](#try-the-component-in-vue-playground).
+No installation or account required.
+
 Already have a Markdown file? [Edit a copy offline](#edit-a-copy-offline).
 [Download Open.html from the demo](https://veniameen.github.io/gotipe-vue-headless-example/#offline)
 ([SHA-256](https://veniameen.github.io/gotipe-vue-headless-example/Open.html.sha256)) and open the saved file in a desktop browser.
@@ -22,6 +25,24 @@ point, not the URL of an unsaved StackBlitz session.
 After Bold, look for `**word**` in the generated Markdown. Did Undo remove just the four asterisks?
 [Share your result on GitHub](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=Vue%20toolbar%20selection%20and%20Undo) if you tried it.
 One sentence about the sample is enough. The report is public. Leave out private documents and credentials.
+
+## Try the component in Vue Playground
+
+[Open the editable example](https://play.vuejs.org/#eNqdU01v2zAM/SsET0mQShswYIBnex267VZgaI9TD6rNJkptSZDotIXh/z7EcvOBtkPRm0DyPb5HUj3+8F5sO8IM81gF4xkiceeh0XZVKOSosFTWtN4Fhh5+0p3uGv4TKBLDAHfBtaDwfOXYeJKVCyT9mIwKvx0BvQ6RLnW4r92DfQlsp8wp6Fdt2IULZ5ksL6GLlCJHz2vWTC/5th2NVMpWzkaG6LpQERSg8HptPDgLi8XvYGr9tFiIsTQV0sgKxaHDrFcWgB6ZbDTOxgz+nkzhZjnm7cpYykDhJiocQ1XSnZ16nyUpc1G7aqnsMN+3fp7BcfPR3owm17M5FOUkUWx109F3sSLeU893ZLlMiyx37nOm1jeaqdwpyn15Rb7RFUHyDg+G13DpbK2fBFysqboHXhPsF3VLjXsQufQJf7IQyJKSQmF6KAQdjD5r9C01hcIrakhHAuuYFIKcNAQq+/7gdhjy3cmUO+VHanGJ6Q7OWu3FJjqLGfZqCkaFWX96dwozhWtmHzMpq9qKTaypMdsgLLG0vpXH1eefxGfxVdYmsjS2pkeR9vbGKX+UeiJ4lfxwUh/nP3C87uLwr97b4RkxdvnynwGNX+y9rNvujYkPAw7/AL1Hme8=) or [read App.vue](src/playground/App.vue).
+
+Select **Friday** in the preview and type **Monday**. Look for
+`Ship on **Monday**.` below the editor. Undo once to restore **Friday**.
+To try another sentence, edit `source` in the code pane.
+
+The example uses GoTipe's JavaScript engine. It parses the sentence once and shows
+the generated Markdown after edits. It does not save files or keep the original
+Markdown spelling. The online playground loads packages from a CDN and can include
+your code in a share link. Use sample text only. For your own document,
+[edit a copy offline](#edit-a-copy-offline).
+
+The share link contains [the component](src/playground/App.vue) and an import map.
+After changing either, run `node scripts/vue-playground.mjs --print` to regenerate
+the URL. The build checks the decoded example against the source and locked packages.
 
 ## Run
 
