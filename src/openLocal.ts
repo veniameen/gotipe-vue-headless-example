@@ -5,7 +5,21 @@ export function openLocal(input: HTMLInputElement, mount: (plan: string, review:
   const hint = document.getElementById("file-status");
   if (!hint) throw new Error("Missing file instructions.");
   if (location.protocol !== "file:" || window.top !== window) {
-    hint.textContent = "Download Open.html from the Vue demo and open the saved file directly in your desktop browser.";
+    const demo = "https://veniameen.github.io/gotipe-vue-headless-example/";
+    const publishedFile = demo + "Open.html";
+    // A shared file URL opens the page instead of downloading it. Only link the original release.
+    if (window.top === window && location.origin + location.pathname === publishedFile) {
+      const save = document.createElement("a");
+      save.href = publishedFile;
+      save.download = "Open.html";
+      save.textContent = "Download Open.html";
+      const back = document.createElement("a");
+      back.href = demo + "#offline";
+      back.textContent = "Vue demo";
+      hint.replaceChildren(save, " from the ", back, " and open the saved file directly in your desktop browser.");
+    } else {
+      hint.textContent = "Download Open.html from the Vue demo and open the saved file directly in your desktop browser.";
+    }
     return;
   }
 

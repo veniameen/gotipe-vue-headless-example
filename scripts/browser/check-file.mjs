@@ -6,6 +6,77 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
+const demo = "https://veniameen.github.io/gotipe-vue-headless-example/";
+const publishedFile = demo + "Open.html";
+
+// Exercise the archive's exact bytes before deploying anything to Pages.
+async function hostedCopy(t) {
+  const html = await readFile("Open.html");
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 }, serviceWorkers: "block" });
+  page.setDefaultTimeout(5000);
+  const unexpected = [];
+  await page.context().route("**/*", (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === "GET" && req.isNavigationRequest()) {
+      if (url.pathname.endsWith("/Open.html")) return route.fulfill({ contentType: "text/html", body: html });
+      if (url.href === demo) return route.fulfill({ contentType: "text/html", body: '<p id="offline">Demo</p>' });
+    }
+    unexpected.push(req.url());
+    return route.abort();
+  });
+  t.after(() => assert.deepEqual(unexpected, []));
+  return page;
+}
+
+test("the hosted Open.html offers the original download and a way back to the Vue demo", async (t) => {
+  const page = await hostedCopy(t);
+  await page.goto(publishedFile + "?test=1#section");
+  assert.ok(await page.getByLabel("Open Markdown file").isDisabled());
+  const links = page.locator("#file-status a");
+  assert.equal(await links.count(), 2);
+  const save = page.getByRole("link", { name: "Download Open.html" });
+  assert.equal(await save.getAttribute("href"), publishedFile);
+  assert.equal(await save.getAttribute("download"), "Open.html");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  // Chromium downloads bypass request routing and would fetch the previous release from Pages.
+  // Stop the default action at the last event handler and check what the click would download.
+  await page.evaluate(() => {
+    window.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (event.isTrusted && !event.defaultPrevented && link) link.dataset.requested = link.download;
+      event.preventDefault();
+    }, { once: true });
+  });
+  await save.click();
+  assert.equal(await save.getAttribute("data-requested"), "Open.html");
+  assert.ok(await page.getByLabel("Open Markdown file").isDisabled());
+  await page.getByRole("link", { name: "Vue demo" }).click();
+  await page.waitForURL(demo + "#offline");
+  assert.equal(await page.evaluate(() => document.referrer), "");
+});
+
+test("copies on other origins, other paths and in frames never offer a picker or download", async (t) => {
+  const page = await hostedCopy(t);
+  async function checkBlocked(scope) {
+    assert.ok(await scope.getByLabel("Open Markdown file").isDisabled());
+    assert.match(await scope.locator("#file-status").innerText(), /desktop browser/);
+    assert.equal(await scope.locator("a").count(), 0);
+  }
+  for (const address of [
+    "https://example.org/gotipe-vue-headless-example/Open.html",
+    "https://veniameen.github.io/other/Open.html",
+  ]) {
+    await page.goto(address);
+    await checkBlocked(page);
+  }
+  await page.goto(demo);
+  await page.setContent(`<iframe src="${publishedFile}"></iframe>`);
+  await checkBlocked(page.frameLocator("iframe"));
+});
+
 // Use only Open.html from the extracted download. The path has spaces on purpose.
 async function open(t) {
   const dir = await mkdtemp(join(tmpdir(), "Offline plan "));
