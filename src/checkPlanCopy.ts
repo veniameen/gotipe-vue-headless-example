@@ -34,12 +34,16 @@ function describeChange(original: string, copy: string): string {
   return summary + "Check the whole line before replacing anything.";
 }
 
-// Keep the draft, path and comparison result out of both destinations.
-function replyLink(name: "GitHub" | "Bluesky") {
+// Do not put the file, its path or the result in any feedback link.
+const destinations = {
+  "Answer one question": "https://docs.google.com/forms/d/e/1FAIpQLSd_CdryJMyw_1_iylJK2gUJvXXh-iW1sQ2OmncSuA1cu9CBGg/viewform",
+  GitHub: "https://github.com/veniameen/gotipe/issues/2",
+  Bluesky: "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i",
+};
+
+function replyLink(name: keyof typeof destinations) {
   const link = document.createElement("a");
-  link.href = name === "GitHub"
-    ? "https://github.com/veniameen/gotipe/issues/2"
-    : "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i";
+  link.href = destinations[name];
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = name;
@@ -76,7 +80,7 @@ export function checkPlanCopy(input: HTMLInputElement, hint: HTMLElement, origin
     if (current !== target) return;
     input.disabled = false;
     hint.replaceChildren(
-      verdict + " Want to share how it went? Sign in to reply publicly on ",
+      verdict + " ", replyLink("Answer one question"), " without signing in. Sign in to reply publicly on ",
       replyLink("GitHub"), " or ", replyLink("Bluesky"), " (new tab). Leave out file details.",
     );
   });

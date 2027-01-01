@@ -120,13 +120,14 @@ The original stays on disk. Reloading discards both drafts. To check a newer
 revision from an agent, open it in a separate tab and compare before replacing
 anything. The preview has no access to later changes on disk.
 
-Did the right edit survive reopening? If you want to tell us, choose
+Did the right edit survive reopening?
+[Answer one question](https://docs.google.com/forms/d/e/1FAIpQLSd_CdryJMyw_1_iylJK2gUJvXXh-iW1sQ2OmncSuA1cu9CBGg/viewform) without signing in.
+You can also sign in to reply publicly on
 [GitHub](https://github.com/veniameen/gotipe/issues/2) or
-[Bluesky](https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i) after checking the copy.
-Each link opens a new tab when you're online. Sign in to reply publicly.
-Neither link includes any part of your file.
+[Bluesky](https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i).
+The links in the editor open a new tab when you're online. None include your file or the result.
 
-Say whether you tried a sample or your own file, what you changed and
+For a public reply, say whether you tried a sample or your own file, what you changed and
 what you saw after reopening. If you got stuck, which step failed?
 Leave out files, names, paths, line numbers and private text.
 

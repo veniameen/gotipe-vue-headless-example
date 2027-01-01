@@ -121,6 +121,7 @@ async function requestCopy(page, path) {
 }
 
 const replyLinks = [
+  ["Answer one question", "https://docs.google.com/forms/d/e/1FAIpQLSd_CdryJMyw_1_iylJK2gUJvXXh-iW1sQ2OmncSuA1cu9CBGg/viewform"],
   ["GitHub", "https://github.com/veniameen/gotipe/issues/2"],
   ["Bluesky", "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i"],
 ];
@@ -131,6 +132,7 @@ async function checkCopy(page, file, expected) {
   await page.waitForFunction(() => !document.getElementById("local-file")?.disabled);
   const message = await page.locator("#file-status").textContent();
   assert.match(message, expected);
+  assert.match(message, /Answer one question without signing in/);
   assert.ok(message.includes("Sign in") && message.includes("public"));
   assert.doesNotMatch(message, /README/);
   const links = page.locator("#file-status a");

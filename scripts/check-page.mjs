@@ -46,6 +46,7 @@ assert.ok(offline.includes('href="' + single + '" download'));
 assert.ok(offline.includes('href="' + single + '.sha256"'));
 assert.ok(files["README.md"].includes("](" + single + ".sha256)"));
 const replies = [
+  "https://docs.google.com/forms/d/e/1FAIpQLSd_CdryJMyw_1_iylJK2gUJvXXh-iW1sQ2OmncSuA1cu9CBGg/viewform",
   "https://github.com/veniameen/gotipe/issues/2",
   "https://bsky.app/profile/veniameen.bsky.social/post/3n4qpw3dhqk2i",
 ];
@@ -55,7 +56,9 @@ assert.deepEqual([...offline.matchAll(/href="([^"]+)"/g)].map(([, href]) => href
 for (const href of replies) {
   assert.ok(files["README.md"].includes("](" + href + ")"));
 }
-for (const term of ["Open.html", "Ctrl+S", "Cmd+S", "same tab", "public"]) {
+assert.ok(offline.includes('href="' + replies[0] + '" target="_blank" rel="noopener noreferrer"'));
+assert.ok(files["README.md"].includes("[Answer one question](" + replies[0] + ") without signing in"));
+for (const term of ["without signing in", "Open.html", "Ctrl+S", "Cmd+S", "same tab", "public"]) {
   assert.ok(offline.includes(term), term);
 }
 assert.ok(files["README.md"].includes(`](${page}#offline)`));
